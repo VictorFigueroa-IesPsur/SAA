@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "groq": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Groq",
+      "options": {
+        "baseURL": "https://api.groq.com/openai/v1",
+        "apiKey": "{env:GROQ_API_KEY}"
+      },
+      "models": {
+        "llama-3.3-70b-versatile": {
+          "name": "Llama 3.3 70B Versatile"
+        },
+        "qwen/qwen3-32b": {
+          "name": "Qwen 3 32B"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "playwright": {
+      "type": "remote",
+      "url": "http://localhost:8931/mcp",
+      "enabled": true
+    },
+    "mariadb": {
+      "type": "remote",
+      "url": "http://localhost:8932/sse",
+      "enabled": true
+    }
+  }
+}

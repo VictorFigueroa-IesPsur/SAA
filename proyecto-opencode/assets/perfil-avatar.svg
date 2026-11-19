@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="titulo">
+  <title id="titulo">Retrato ilustrado de una docente</title>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a6aa8"/>
+      <stop offset="1" stop-color="#1f4f82"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="80" fill="url(#fondo)"/>
+  <path d="M16 160c0-31 28-50 64-50s64 19 64 50z" fill="#eef2f6"/>
+  <path d="M68 91h24v25a12 12 0 0 1-24 0z" fill="#e8b48f"/>
+  <ellipse cx="80" cy="69" rx="30" ry="34" fill="#f4c7a1"/>
+  <path d="M50 69c0-25 13-39 30-39s30 14 30 39c-3-13-9-19-16-21-9 9-25 10-37 6-4 4-6 9-7 15z" fill="#3d2b25"/>
+  <circle cx="70" cy="69" r="2.6" fill="#3d2b25"/>
+  <circle cx="90" cy="69" r="2.6" fill="#3d2b25"/>
+  <path d="M72 84c4 5 12 5 16 0" fill="none" stroke="#a85b45" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

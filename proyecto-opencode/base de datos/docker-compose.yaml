@@ -1,0 +1,28 @@
+services:
+  lexibridge-db:
+    image: mariadb:11.4
+    container_name: lexibridge-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root_lexi_2026_secret
+      MARIADB_DATABASE: lexibridge_db
+      MARIADB_USER: lexibridge_app
+      MARIADB_PASSWORD: lexi_app_pass_2026
+      TZ: Europe/Madrid
+    ports:
+      - "3306:3306"
+    volumes:
+      # Persistencia de los datos entre reinicios
+      - lexibridge_mariadb_data:/var/lib/mysql
+      # Ejecución automática del esquema y datos al crear el volumen
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lexibridge_mariadb_data:
+    driver: local
