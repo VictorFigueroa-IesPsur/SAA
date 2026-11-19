@@ -20,13 +20,22 @@
   },
   "mcp": {
     "playwright": {
-      "type": "remote",
-      "url": "http://localhost:8931/mcp",
+      "type": "local",
+      "command": [
+        "corepack",
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ],
       "enabled": true
     },
     "mariadb": {
-      "type": "remote",
-      "url": "http://localhost:8932/sse",
+      "type": "local",
+      "command": [
+        "dbhub",
+        "--dsn",
+        "mysql://usuario:contraseña@127.0.0.1:3306/nombre_bd"
+      ],
       "enabled": true
     }
   }
