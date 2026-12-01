@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AdaptationStudio } from "@/components/AdaptationStudio";
 import { CognitiveStepCards } from "@/components/CognitiveStepCards";
-import { IconBook, IconBrain, IconCheck, IconLayers, IconVolume } from "@/components/Icons";
+import { IconBook, IconBrain, IconCheck, IconHands, IconLayers, IconVolume } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
 import { SectionTabs, type SeccionTab } from "@/components/SectionTabs";
 import { fetchMateriales, saveSesion } from "@/lib/api";
@@ -76,23 +76,36 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
     onRegistrarSesion: registrar,
   };
 
+  const esAlumno = sensorial.rolActivo === "estudiante";
   const tabs: SeccionTab[] = [
-    {
-      id: "contenido-docente",
-      etiqueta: "Contenido docente",
-      descripcion: "Crear y guardar material",
-      icono: IconBook,
-      modulo: "multimodal",
-      contenido: <AdaptationStudio {...propsComunes} vista="entrada" />,
-    },
+    ...(!esAlumno
+      ? [{
+          id: "contenido-docente",
+          etiqueta: "Contenido docente",
+          descripcion: "Crear y guardar material",
+          icono: IconBook,
+          modulo: "multimodal" as const,
+          contenido: <AdaptationStudio {...propsComunes} vista="entrada" />,
+        }]
+      : []),
     {
       id: "adaptacion",
       etiqueta: "Adaptación al alumnado",
-      descripcion: "Visual, auditiva, cognitiva y LSE",
+      descripcion: "Visual, auditiva y cognitiva",
       icono: IconLayers,
       modulo: "multimodal",
       contenido: <AdaptationStudio {...propsComunes} vista="adaptacion" />,
     },
+    ...(!esAlumno
+      ? [{
+          id: "signos",
+          etiqueta: "LexiBridge Sign",
+          descripcion: "Gestos LSE · uso docente",
+          icono: IconHands,
+          modulo: "signos" as const,
+          contenido: <AdaptationStudio {...propsComunes} vista="signos" />,
+        }]
+      : []),
     {
       id: "lectura-facil",
       etiqueta: "Lectura Fácil",
@@ -162,9 +175,13 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <header className="lexi-page-header">
         <p className="lexi-kicker">Estudio de adaptación</p>
-        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Crea contenido y adáptalo por separado.</h1>
+        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">
+          {esAlumno ? "Tu espacio de aprendizaje adaptado." : "Crea contenido y adáptalo por separado."}
+        </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-75 sm:text-base">
-          El docente prepara el material en su espacio; el alumnado usa las adaptaciones visual, auditiva, cognitiva y LSE sin mezclar la edición con la experiencia de aprendizaje.
+          {esAlumno
+            ? `Perfil activo: ${sensorial.usuarioActivoNombre ?? "alumno/a"}. Aquí puedes usar las adaptaciones visual, auditiva, cognitiva y LSE. La creación de contenidos está reservada al profesorado.`
+            : "El docente prepara el material en su espacio; el alumnado usa las adaptaciones visual, auditiva, cognitiva y LSE sin mezclar la edición con la experiencia de aprendizaje."}
         </p>
       </header>
       <SectionTabs tabs={tabs} ariaLabel="Secciones del estudio de adaptación" idBase="estudio" />

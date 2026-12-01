@@ -30,6 +30,10 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
     router.refresh();
   };
 
+  const enlacesVisibles = ENLACES.filter(
+    (e) => !(e.href === "/signos" && sensorial.rolActivo === "estudiante"),
+  );
+
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:px-8">
       <nav
@@ -55,7 +59,7 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
         </Link>
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
-          {ENLACES.map((enlace) => {
+          {enlacesVisibles.map((enlace) => {
             const activo = pathname === enlace.href;
             return (
               <Link

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { IconArrow, IconBook, IconBrain, IconCheck, IconHands, IconPlus, IconVolume } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
@@ -30,8 +31,16 @@ interface Fotograma {
 }
 
 export function SignPhotoStage({ signos, centroId }: SignPhotoStageProps) {
-  const { activarPulso } = useSensorial();
+  const sensorial = useSensorial();
+  const { activarPulso } = sensorial;
+  const router = useRouter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (sensorial.rolActivo === "estudiante") {
+      router.replace("/estudio");
+    }
+  }, [router, sensorial.rolActivo]);
   const [frase, setFrase] = useState(FRASE_DEFAULT);
   const [indice, setIndice] = useState(0);
   const [guardando, setGuardando] = useState(false);
@@ -278,6 +287,14 @@ export function SignPhotoStage({ signos, centroId }: SignPhotoStageProps) {
       ),
     },
   ];
+
+  if (sensorial.rolActivo === "estudiante") {
+    return (
+      <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <p role="status" className="lexi-card p-6 text-sm font-bold">LexiBridge Sign está disponible solo para el profesorado en esta versión.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">

@@ -33,7 +33,7 @@ interface AdaptationStudioProps {
   onTranscripcionChange: (valor: string) => void;
   onGuardado: (material: Material) => void;
   onRegistrarSesion: (modulo: "visual" | "auditivo" | "cognitivo" | "signos_a_voz" | "voz_a_signos", motor: string) => void;
-  vista?: "completa" | "entrada" | "adaptacion";
+  vista?: "completa" | "entrada" | "adaptacion" | "signos";
 }
 
 const TABS: Array<{ id: TabId; etiqueta: string; Icono: typeof IconEye; descripcion: string }> = [
@@ -60,6 +60,17 @@ export function AdaptationStudio({
   const [tabActiva, setTabActiva] = useState<TabId>("visual");
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState("");
+
+  const tabsVisibles = useMemo(
+    () =>
+      vista === "signos"
+        ? TABS.filter((t) => t.id === "signos")
+        : vista === "adaptacion"
+          ? TABS.filter((t) => t.id !== "signos")
+          : TABS,
+    [vista],
+  );
+  const tabActual = tabsVisibles.some((t) => t.id === tabActiva) ? tabActiva : (tabsVisibles[0]?.id ?? "visual");
 
   const simplificacion = useMemo(() => simplifyText(draft.contenido), [draft.contenido]);
   const glosas = useMemo(
@@ -116,9 +127,10 @@ export function AdaptationStudio({
   };
 
   const moverTab = (direccion: number) => {
-    const indice = TABS.findIndex((tab) => tab.id === tabActiva);
-    const siguiente = (indice + direccion + TABS.length) % TABS.length;
-    setTabActiva(TABS[siguiente].id);
+    const indice = tabsVisibles.findIndex((tab) => tab.id === tabActual);
+    if (indice < 0) return;
+    const siguiente = (indice + direccion + tabsVisibles.length) % tabsVisibles.length;
+    setTabActiva(tabsVisibles[siguiente].id);
   };
 
   return (
@@ -257,8 +269,9 @@ export function AdaptationStudio({
         </div>
         )}
 
-        {(vista === "completa" || vista === "adaptacion") && (
+        {(vista === "completa" || vista === "adaptacion" || vista === "signos") && (
         <div className={`lexi-card overflow-hidden ${vista === "completa" ? "lg:col-span-8" : ""}`} data-focus-block="true">
+          {tabsVisibles.length > 1 && (
           <div
             role="tablist"
             aria-label="Modos de adaptación multimodal"
@@ -275,8 +288,8 @@ export function AdaptationStudio({
               }
             }}
           >
-            {TABS.map((tab) => {
-              const seleccionada = tab.id === tabActiva;
+            {tabsVisibles.map((tab) => {
+              const seleccionada = tab.id === tabActual;
               return (
                 <button
                   key={tab.id}
@@ -304,9 +317,10 @@ export function AdaptationStudio({
               );
             })}
           </div>
+          )}
 
-          <div className="p-5 lg:p-6" role="tabpanel" id={`panel-${tabActiva}`} aria-labelledby={`tab-${tabActiva}`} tabIndex={0}>
-            {tabActiva === "visual" && (
+          <div className="p-5 lg:p-6" role="tabpanel" id={`panel-${tabActual}`} aria-labelledby={tabsVisibles.length > 1 ? `tab-${tabActual}` : undefined} tabIndex={0}>
+            {tabActual === "visual" && (
               <VisualPanel
                 texto={draft.contenido}
                 descripcion={draft.descripcionGrafica}
@@ -314,21 +328,21 @@ export function AdaptationStudio({
                 onRegistrar={() => onRegistrarSesion("visual", "web-speech-tts")}
               />
             )}
-            {tabActiva === "auditivo" && (
+            {tabActual === "auditivo" && (
               <AuditoryPanel
                 transcripcion={transcripcion}
                 onTranscripcionChange={onTranscripcionChange}
                 onRegistrar={(motor) => onRegistrarSesion("auditivo", motor)}
               />
             )}
-            {tabActiva === "cognitivo" && (
+            {tabActual === "cognitivo" && (
               <CognitivePanel
                 resultado={simplificacion}
                 textoOriginal={draft.contenido}
                 onRegistrar={() => onRegistrarSesion("cognitivo", "motor-lectura-facil")}
               />
             )}
-            {tabActiva === "signos" && (
+            {tabActual === "signos" && (
               <SignPanel
                 signos={signos}
                 textoBase={draft.contenido || draft.titulo}

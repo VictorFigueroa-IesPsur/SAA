@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { IconCamera, IconCheck, IconHands, IconMic, IconPause, IconPlay, IconStop, IconVolume } from "@/components/Icons";
+import { IconCamera, IconHands, IconMic, IconPause, IconPlay, IconStop, IconVolume } from "@/components/Icons";
 /* eslint-disable @next/next/no-img-element */
 import { useSpeechRecognition } from "@/components/hooks/useSpeechRecognition";
 import { textToGlosses } from "@/lib/lexi";
@@ -32,7 +32,6 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
   const [estadoCamara, setEstadoCamara] = useState<"inactiva" | "activa" | "sin-camara">("inactiva");
   const [mensajeCamara, setMensajeCamara] = useState("");
   const [gestoSeleccionado, setGestoSeleccionado] = useState<number>(0);
-  const [deteccionContinua, setDeteccionContinua] = useState(false);
   const [textoSignos, setTextoSignos] = useState(textoBase);
   const [glosaActual, setGlosaActual] = useState(-1);
   const [reproduciendo, setReproduciendo] = useState(false);
@@ -55,18 +54,7 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!estadoCamaraActivo() || !deteccionContinua || gestos.length === 0) return;
-    const temporizador = setInterval(() => {
-      const indice = (gestoSeleccionado + 1) % gestos.length;
-      setGestoSeleccionado(indice);
-      hablarVoz(gestos[indice].palabra_clave);
-    }, 3200);
-    return () => clearInterval(temporizador);
-    function estadoCamaraActivo() {
-      return estadoCamara === "activa";
-    }
-  }, [deteccionContinua, estadoCamara, gestoSeleccionado, gestos, hablarVoz]);
+  // Sin detección automática falsa: el usuario selecciona manualmente el gesto.
 
   useEffect(() => {
     if (!reproduciendo || glosas.length === 0) return;
@@ -112,7 +100,6 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setEstadoCamara("inactiva");
-    setDeteccionContinua(false);
     setMensajeCamara("Cámara desactivada.");
   };
 
@@ -120,8 +107,8 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
     const signo = gestos[gestoSeleccionado];
     if (!signo) return;
     hablarVoz(signo.palabra_clave);
-    setMensajeCamara(`Gesto detectado: ${signo.glosa_lse}. Locutando en español.`);
-    onRegistrar("signos_a_voz", "gesto-simulado");
+    setMensajeCamara(`Gesto seleccionado: ${signo.glosa_lse}. Reproduciendo en español.`);
+    onRegistrar("signos_a_voz", "seleccion-manual-lse");
   };
 
   const iniciarDictado = () => {
@@ -157,7 +144,7 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
           </span>
           <div>
             <h3 className="text-lg font-extrabold text-slate-900">LexiBridge Sign · traducción bidireccional LSE</h3>
-            <p className="text-xs text-slate-500">Cámara, simulación gestual, glosas SOV y avatar articulado</p>
+            <p className="text-xs text-slate-500">Cámara de apoyo, selección manual de gestos y glosas LSE con imágenes</p>
           </div>
         </div>
         <span className="lexi-chip bg-violet-50 text-violet-800">LSE · glosas desde MariaDB</span>
@@ -211,21 +198,12 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
               <IconStop className="h-4 w-4" />
               Apagar
             </button>
-            <button
-              type="button"
-              aria-label="Activar o desactivar la detección continua simulada de gestos"
-              aria-pressed={deteccionContinua}
-              onClick={() => setDeteccionContinua((actual) => !actual)}
-              className={`lexi-btn px-3 py-2 ${deteccionContinua ? "bg-violet-700 text-white" : "lexi-btn-secondary"}`}
-            >
-              <IconCheck className="h-4 w-4" />
-              Detección continua
-            </button>
+            <p className="self-center text-xs font-semibold opacity-70">Usa la cámara como apoyo visual y selecciona el gesto manualmente.</p>
           </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
             <div>
-              <label htmlFor="gesto-select" className="lexi-label">Gesto detectado (simulador)</label>
+              <label htmlFor="gesto-select" className="lexi-label">Gesto a comunicar</label>
               <select
                 id="gesto-select"
                 value={gestoSeleccionado}

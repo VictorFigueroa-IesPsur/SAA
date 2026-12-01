@@ -136,6 +136,8 @@ export interface EstadoSensorial {
   reglaLectura: boolean;
   moduloPrioritario: ModuloPrioritario;
   pulso: PulsoVisual;
+  rolActivo: RolUsuario | null;
+  usuarioActivoNombre: string | null;
 }
 
 export interface PasaporteAlumno {

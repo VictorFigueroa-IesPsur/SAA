@@ -11,6 +11,8 @@ const ESTADO_DEFAULT: EstadoSensorial = {
   reglaLectura: false,
   moduloPrioritario: "multimodal",
   pulso: "none",
+  rolActivo: null,
+  usuarioActivoNombre: null,
 };
 
 interface SensorialContextValue extends EstadoSensorial {
@@ -20,6 +22,7 @@ interface SensorialContextValue extends EstadoSensorial {
   alternarRegla: () => void;
   definirModulo: (modulo: ModuloPrioritario) => void;
   activarPulso: (pulso: PulsoVisual) => void;
+  definirUsuario: (rol: EstadoSensorial["rolActivo"], nombre: string | null) => void;
   restablecer: () => void;
 }
 
@@ -95,6 +98,7 @@ export function SensorialProvider({ children }: { children: React.ReactNode }) {
     alternarRegla: () => setEstado((actual) => ({ ...actual, reglaLectura: !actual.reglaLectura })),
     definirModulo: (modulo) => setEstado((actual) => ({ ...actual, moduloPrioritario: modulo })),
     activarPulso,
+    definirUsuario: (rol, nombre) => setEstado((actual) => ({ ...actual, rolActivo: rol, usuarioActivoNombre: nombre })),
     restablecer: () => setEstado(ESTADO_DEFAULT),
   };
 

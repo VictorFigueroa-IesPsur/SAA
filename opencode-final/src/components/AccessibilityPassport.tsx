@@ -25,16 +25,20 @@ const PERFILES: Record<
 export function AccessibilityPassport({ usuarios }: AccessibilityPassportProps) {
   const sensorial = useSensorial();
   const router = useRouter();
-  const destacados = usuarios.filter((usuario) => usuario.perfil_accesibilidad !== "ninguno");
+  const destacados = usuarios.filter(
+    (usuario) => usuario.perfil_accesibilidad !== "ninguno" || usuario.rol === "docente" || usuario.rol === "admin_centro",
+  );
 
   const activar = (usuario: Usuario) => {
     const config = PERFILES[usuario.perfil_accesibilidad];
     sensorial.cambiarPerfil(config.perfil);
     sensorial.cambiarEscala(config.escala);
     sensorial.definirModulo(config.modulo);
+    sensorial.definirUsuario(usuario.rol, usuario.nombre_completo);
     sensorial.activarPulso("success");
     if (config.modulo === "visual") sensorial.alternarRegla();
-    router.push(config.ruta);
+    const ruta = usuario.rol === "estudiante" ? "/estudio" : config.ruta;
+    router.push(ruta);
   };
 
   return (
@@ -70,7 +74,7 @@ export function AccessibilityPassport({ usuarios }: AccessibilityPassportProps) 
               <span className="min-w-0">
                 <span className="block truncate text-sm font-bold">{usuario.nombre_completo}</span>
                 <span className="block text-[11px] text-slate-500">
-                  {config.etiqueta} · {Math.round(config.escala * 100)}%
+                  {usuario.rol === "estudiante" ? "Alumno/a" : usuario.rol === "docente" ? "Docente" : "Admin"} · {config.etiqueta}
                 </span>
               </span>
             </button>
