@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { IconVolume } from "@/components/Icons";
+import { IconBrain, IconCheck, IconVolume } from "@/components/Icons";
 import type { ResultadoSimplificacion, TerminoGlosario } from "@/lib/types";
 
 interface CognitiveStepCardsProps {
@@ -46,52 +46,91 @@ export function CognitiveStepCards({ textoOriginal, resultado, onEscuchar }: Cog
   };
 
   return (
-    <div className="space-y-5" data-focus-block="true">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <article className="rounded-3xl border-l-8 p-5" style={{ borderColor: original.color, background: "var(--bg-surface)" }}>
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-black">Texto original</h3>
-            <span className="lexi-chip text-white" style={{ background: original.color }}>{original.etiqueta}</span>
+    <div className="lexi-cognitive" data-focus-block="true">
+      <section className="lexi-card border-l-8 border-emerald-700 p-6" aria-labelledby="cognitivo-resumen-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-100 text-emerald-800">
+              <IconBrain className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 id="cognitivo-resumen-title" className="text-lg font-black">Ideas clave</h3>
+              <p className="text-sm opacity-75">Tres frases cortas antes que un párrafo largo.</p>
+            </div>
           </div>
-          <p className="mt-3 text-sm leading-relaxed">{textoOriginal || "Escribe texto en el estudio para comparar."}</p>
-          <p className="mt-3 text-xs opacity-70">{resultado.palabrasOriginales} palabras</p>
-        </article>
-        <article className="rounded-3xl border-l-8 p-5" style={{ borderColor: simplificado.color, background: "var(--bg-surface)" }}>
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-black">Adaptación Lectura Fácil</h3>
-            <span className="lexi-chip text-white" style={{ background: simplificado.color }}>{simplificado.etiqueta}</span>
-          </div>
-          <p className="mt-3 text-sm leading-relaxed">{resaltar(resultado.texto)}</p>
-          <p className="mt-3 text-xs opacity-70">{resultado.palabrasSimplificadas} palabras</p>
-        </article>
-      </div>
+          <span className="lexi-chip text-white" style={{ background: simplificado.color }}>
+            {simplificado.etiqueta} · {resultado.palabrasSimplificadas} palabras
+          </span>
+        </div>
+        {resultado.ideasClave.length === 0 ? (
+          <p className="mt-5 text-sm opacity-70">Escribe texto en el estudio para generar las ideas clave.</p>
+        ) : (
+          <ol className="mt-6 grid gap-4">
+            {resultado.ideasClave.map((idea, indice) => (
+              <li key={`${idea}-${indice}`} className="lexi-idea-card">
+                <span className="lexi-idea-num" aria-hidden="true">{indice + 1}</span>
+                <p className="min-w-0 flex-1 text-base font-bold leading-relaxed">{resaltar(idea)}</p>
+                <button
+                  type="button"
+                  aria-label={`Escuchar la idea clave ${indice + 1}: ${idea}`}
+                  onClick={() => onEscuchar(idea)}
+                  className="lexi-btn-secondary shrink-0 px-3 text-xs"
+                >
+                  <IconVolume className="h-4 w-4" /> Escuchar
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       {terminoActivo && (
-        <p role="status" aria-live="polite" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-bold text-emerald-900">
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border p-4 text-sm font-bold"
+          style={{ borderColor: "var(--border-subtle)", background: "var(--bg-surface-alt)" }}
+        >
           {terminoActivo.termino}: {terminoActivo.explicacion}
         </p>
       )}
 
-      <ol className="grid gap-3 md:grid-cols-2">
-        {resultado.pasos.map((paso, indice) => (
-          <li key={`${paso}-${indice}`} className="flex gap-3 rounded-3xl border p-4" style={{ borderColor: "var(--border-subtle)", background: "var(--bg-surface)" }}>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-100 text-lg font-black text-orange-900">
-              {indice + 1}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold leading-relaxed">{resaltar(paso)}</p>
+      <section className="lexi-card p-6" aria-labelledby="cognitivo-texto-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 id="cognitivo-texto-title" className="flex items-center gap-2 text-lg font-black">
+            <IconCheck className="h-5 w-5 text-emerald-700" />
+            Versión en Lectura Fácil
+          </h3>
+          <span className="text-xs font-semibold opacity-75">{resultado.palabrasOriginales} palabras antes · {resultado.palabrasSimplificadas} después</span>
+        </div>
+        <p className="mt-5 text-lg leading-[1.9]">{resaltar(resultado.texto) || "El texto simplificado aparecerá aquí."}</p>
+        <details className="mt-6 border-t pt-5" style={{ borderColor: "var(--border-subtle)" }}>
+          <summary className="cursor-pointer text-sm font-bold opacity-75">Comparar con el texto original ({original.etiqueta})</summary>
+          <p className="mt-4 text-sm leading-relaxed opacity-80">{textoOriginal || "Escribe texto en el estudio para comparar."}</p>
+        </details>
+      </section>
+
+      <section className="lexi-card p-6" aria-labelledby="cognitivo-pasos-title">
+        <h3 id="cognitivo-pasos-title" className="text-lg font-black">Pasos espaciados, uno por idea</h3>
+        <ol className="mt-5 grid gap-4">
+          {resultado.pasos.map((paso, indice) => (
+            <li key={`${paso}-${indice}`} className="flex min-h-20 items-start gap-4 rounded-3xl border p-5" style={{ borderColor: "var(--border-subtle)", background: "var(--bg-surface)" }}>
+              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-base font-black text-white">
+                {indice + 1}
+              </span>
+              <p className="min-w-0 flex-1 text-base font-semibold leading-relaxed">{resaltar(paso)}</p>
               <button
                 type="button"
                 aria-label={`Escuchar el paso ${indice + 1}: ${paso}`}
                 onClick={() => onEscuchar(paso)}
-                className="lexi-btn-secondary mt-3 px-3 text-xs"
+                className="lexi-btn-secondary shrink-0 px-3 text-xs"
               >
-                <IconVolume className="h-4 w-4" /> Escuchar paso
+                <IconVolume className="h-4 w-4" /> Escuchar
               </button>
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

@@ -24,7 +24,12 @@ html {
 
 body {
   min-height: 100vh;
-  background: var(--bg-canvas);
+  background:
+    radial-gradient(circle at 12% 4%, rgba(194, 65, 12, 0.1), transparent 28rem),
+    radial-gradient(circle at 88% 10%, rgba(21, 128, 61, 0.1), transparent 26rem),
+    radial-gradient(circle at 50% 100%, rgba(124, 58, 237, 0.08), transparent 32rem),
+    var(--bg-canvas);
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: var(--lexi-line-height);
   letter-spacing: var(--lexi-letter-spacing);
@@ -119,6 +124,179 @@ input[type="range"] {
   border-radius: 1.5rem;
 }
 
+/* --- Sistema visual "Aula Sensorial" --- */
+.lexi-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  color: #fff;
+  background: linear-gradient(135deg, #1e293b 0%, #312e81 52%, #0f766e 100%);
+  box-shadow: 0 24px 70px -30px rgba(30, 41, 59, 0.65);
+}
+
+.lexi-hero::before,
+.lexi-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.lexi-hero::before {
+  width: 22rem;
+  height: 22rem;
+  right: -6rem;
+  top: -9rem;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.4), transparent 65%);
+}
+
+.lexi-hero::after {
+  width: 18rem;
+  height: 18rem;
+  left: -5rem;
+  bottom: -10rem;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.35), transparent 65%);
+}
+
+.lexi-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lexi-glass {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 45px -28px rgba(15, 23, 42, 0.55);
+}
+
+.lexi-kicker {
+  @apply text-xs font-black uppercase tracking-[0.22em];
+  color: var(--accent-primary);
+}
+
+.lexi-step {
+  @apply flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-xs font-black;
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.lexi-step-active {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.lexi-center-card {
+  @apply flex min-h-20 w-full items-center gap-3 rounded-3xl border p-4 text-left transition;
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.lexi-center-card:hover,
+.lexi-center-card-selected {
+  border-color: var(--accent-primary);
+  box-shadow: 0 12px 32px -18px rgba(194, 65, 12, 0.75);
+}
+
+.lexi-center-card-selected {
+  outline: 3px solid rgba(194, 65, 12, 0.18);
+}
+
+.lexi-center-badge {
+  @apply grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-black;
+  background: var(--bg-surface-alt);
+  color: var(--accent-primary);
+}
+
+.lexi-select-wrap {
+  position: relative;
+}
+
+.lexi-select {
+  @apply lexi-input cursor-pointer pr-12 text-base;
+  appearance: none;
+  padding-right: 3rem;
+}
+
+.lexi-select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 1.25rem;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 2px solid var(--accent-primary);
+  border-bottom: 2px solid var(--accent-primary);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.lexi-tabs {
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: 0 18px 50px -32px rgba(15, 23, 42, 0.55);
+}
+
+.lexi-tabbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem;
+  padding: 0.75rem;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lexi-tab {
+  @apply flex min-h-16 items-center gap-3 rounded-2xl border px-3 py-2 transition;
+  background: rgba(255, 255, 255, 0.55);
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.lexi-tab:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.lexi-tab-active {
+  background: var(--bg-surface);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  box-shadow: 0 10px 24px -16px rgba(194, 65, 12, 0.9);
+}
+
+.lexi-tab-icon {
+  @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl;
+  background: var(--bg-surface-alt);
+}
+
+.lexi-tab-active .lexi-tab-icon {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.lexi-tab-desc {
+  opacity: 0.7;
+}
+
+.lexi-tabpanel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--bg-surface);
+}
+
+.lexi-number {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 0.9;
+  font-weight: 900;
+  color: var(--accent-primary);
+  opacity: 0.18;
+}
+
 /* --- Perfil: Lectura Calma (por defecto) --- */
 html[data-profile="calma"] body {
   background: var(--bg-canvas);
@@ -148,9 +326,21 @@ html[data-contrast="high"] body {
 html[data-profile="alto-contraste"] .lexi-card,
 html[data-profile="alto-contraste"] .lexi-input,
 html[data-profile="alto-contraste"] .lexi-panel,
+html[data-profile="alto-contraste"] .lexi-glass,
+html[data-profile="alto-contraste"] .lexi-center-card,
+html[data-profile="alto-contraste"] .lexi-tab,
+html[data-profile="alto-contraste"] .lexi-tabpanel,
+html[data-profile="alto-contraste"] .lexi-chip,
+html[data-profile="alto-contraste"] .lexi-idea-card,
 html[data-contrast="high"] .lexi-card,
 html[data-contrast="high"] .lexi-input,
-html[data-contrast="high"] .lexi-panel {
+html[data-contrast="high"] .lexi-panel,
+html[data-contrast="high"] .lexi-glass,
+html[data-contrast="high"] .lexi-center-card,
+html[data-contrast="high"] .lexi-tab,
+html[data-contrast="high"] .lexi-tabpanel,
+html[data-contrast="high"] .lexi-chip,
+html[data-contrast="high"] .lexi-idea-card {
   background: #121215 !important;
   color: #ffffff !important;
   border: 2px solid #facc15 !important;
@@ -179,9 +369,16 @@ html[data-contrast="high"] label {
 }
 
 html[data-profile="alto-contraste"] .lexi-btn-primary,
-html[data-contrast="high"] .lexi-btn-primary {
+html[data-contrast="high"] .lexi-btn-primary,
+html[data-profile="alto-contraste"] .lexi-tab-active,
+html[data-contrast="high"] .lexi-tab-active,
+html[data-profile="alto-contraste"] .lexi-step-active,
+html[data-profile="alto-contraste"] .lexi-idea-num,
+html[data-contrast="high"] .lexi-step-active,
+html[data-contrast="high"] .lexi-idea-num {
   background: #facc15 !important;
   color: #000000 !important;
+  border-color: #facc15 !important;
 }
 
 html[data-profile="alto-contraste"] .lexi-btn-secondary,
@@ -191,6 +388,14 @@ html[data-contrast="high"] .lexi-btn-ghost {
   background: #121215 !important;
   color: #ffffff !important;
   border-color: #facc15 !important;
+}
+
+html[data-profile="alto-contraste"] .lexi-hero,
+html[data-contrast="high"] .lexi-hero {
+  background: #121215 !important;
+  color: #ffffff !important;
+  border: 2px solid #facc15 !important;
+  box-shadow: none !important;
 }
 
 html[data-profile="alto-contraste"] button,
@@ -226,6 +431,57 @@ html[data-profile="alerta-visual"] {
   --bg-surface-alt: #e8ecf8;
   --accent-primary: #1d4ed8;
   --accent-secondary: #7c3aed;
+}
+
+/* --- Perfil cognitivo: simplificar contenidos y espaciar ideas --- */
+html[data-profile="lectura-facil"],
+html[data-modulo="cognitivo"] {
+  --lexi-line-height: 1.9;
+  --lexi-letter-spacing: 0.005em;
+  --lexi-word-spacing: 0.02em;
+}
+
+html[data-profile="lectura-facil"] body,
+html[data-modulo="cognitivo"] body {
+  background: var(--bg-canvas);
+}
+
+html[data-modulo="cognitivo"] .lexi-tabbar {
+  gap: 0.9rem;
+  padding: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+html[data-modulo="cognitivo"] .lexi-tabpanel {
+  padding-block: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+html[data-modulo="cognitivo"] .lexi-tabpanel > *,
+html[data-profile="lectura-facil"] .lexi-tabpanel > * {
+  width: 100%;
+  max-width: 85ch;
+  margin-inline: auto;
+}
+
+html[data-modulo="cognitivo"] .lexi-card,
+html[data-profile="lectura-facil"] .lexi-card {
+  padding-block: 1.75rem;
+}
+
+.lexi-cognitive {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.lexi-idea-card {
+  @apply flex min-h-24 items-start gap-4 rounded-3xl border p-5;
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.lexi-idea-num {
+  @apply grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-base font-black text-white;
+  background: #15803d;
 }
 
 /* --- Modo Enfoque --- */

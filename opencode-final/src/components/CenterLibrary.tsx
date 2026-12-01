@@ -12,6 +12,7 @@ interface CenterLibraryProps {
   onEliminar: (id: number) => void;
   onAnadirSigno: (datos: Record<string, unknown>) => Promise<void>;
   onEscuchar: (texto: string) => void;
+  vista?: "todos" | "materiales" | "diccionario" | "anadir";
 }
 
 interface SignoForm {
@@ -41,6 +42,7 @@ export function CenterLibrary({
   onEliminar,
   onAnadirSigno,
   onEscuchar,
+  vista = "todos",
 }: CenterLibraryProps) {
   const [busqueda, setBusqueda] = useState("");
   const [asignatura, setAsignatura] = useState("todas");
@@ -93,7 +95,7 @@ export function CenterLibrary({
   };
 
   return (
-    <section id="biblioteca" className="mx-auto mt-14 max-w-[1400px] px-4 pb-16 sm:px-6 lg:px-8" aria-labelledby="biblioteca-title">
+    <section id="biblioteca" aria-labelledby="biblioteca-title">
       <div className="mb-5">
         <p className="text-xs font-bold uppercase tracking-widest text-teal-700">Biblioteca y diccionario del centro</p>
         <h2 id="biblioteca-title" className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
@@ -101,8 +103,9 @@ export function CenterLibrary({
         </h2>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-12">
-        <div className="lexi-card p-5 lg:p-6 xl:col-span-7" data-focus-block="true">
+      <div className={`grid gap-6 ${vista === "todos" ? "xl:grid-cols-12" : ""}`}>
+        {(vista === "todos" || vista === "materiales") && (
+        <div className={`lexi-card p-5 lg:p-6 ${vista === "todos" ? "xl:col-span-7" : ""}`} data-focus-block="true">
           <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
@@ -194,8 +197,10 @@ export function CenterLibrary({
             ))}
           </ul>
         </div>
+        )}
 
-        <div className="xl:col-span-5">
+        {(vista === "todos" || vista === "diccionario" || vista === "anadir") && (
+        <div className={vista === "todos" ? "xl:col-span-5" : ""}>
           <div className="lexi-card p-5 lg:p-6" data-focus-block="true">
             <header className="mb-4 flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-100 text-violet-700">
@@ -238,6 +243,7 @@ export function CenterLibrary({
             </ul>
           </div>
 
+          {(vista === "todos" || vista === "anadir") && (
           <form onSubmit={enviarSigno} className="lexi-card mt-6 p-5 lg:p-6" data-focus-block="true">
             <h3 className="mb-1 text-lg font-extrabold text-slate-900">Añadir signo del centro</h3>
             <p className="mb-4 text-xs text-slate-500">La ficha cinemática alimenta el avatar de LexiBridge Sign.</p>
@@ -265,7 +271,9 @@ export function CenterLibrary({
               {mensajeSigno || "Los campos se validan antes de insertar en MariaDB."}
             </p>
           </form>
+          )}
         </div>
+        )}
       </div>
     </section>
   );

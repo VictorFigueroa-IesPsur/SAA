@@ -17,7 +17,7 @@ const PERFILES: Record<
   ninguno: { perfil: "calma", modulo: "multimodal", escala: 1, ruta: "/dashboard", etiqueta: "Multimodal", icono: IconUsers },
   visual: { perfil: "alto-contraste", modulo: "visual", escala: 1.35, ruta: "/estudio", etiqueta: "Visual", icono: IconEye },
   auditiva: { perfil: "alerta-visual", modulo: "auditivo", escala: 1.1, ruta: "/estudio", etiqueta: "Auditiva", icono: IconEar },
-  cognitiva: { perfil: "dislexia-focus", modulo: "cognitivo", escala: 1.2, ruta: "/estudio", etiqueta: "Cognitiva", icono: IconBrain },
+  cognitiva: { perfil: "lectura-facil", modulo: "cognitivo", escala: 1, ruta: "/estudio", etiqueta: "Cognitiva", icono: IconBrain },
   lengua_signos: { perfil: "calma", modulo: "signos", escala: 1.1, ruta: "/signos", etiqueta: "Lengua de Signos", icono: IconHands },
   multimodal: { perfil: "dislexia-focus", modulo: "multimodal", escala: 1.15, ruta: "/dashboard", etiqueta: "Multimodal", icono: IconUsers },
 };
@@ -49,7 +49,7 @@ export function AccessibilityPassport({ usuarios }: AccessibilityPassportProps) 
         </div>
       </div>
       <p className="mb-4 text-xs text-slate-600">
-        Perfiles reales de MariaDB. Un clic reconfigura contraste, tipografía, regla de lectura y módulo prioritario.
+        Perfiles reales de MariaDB. Un clic simplifica el contenido, separa las ideas y ajusta contraste o regla según el alumno.
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

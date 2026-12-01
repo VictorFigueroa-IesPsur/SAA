@@ -8,12 +8,13 @@ import type { ResultadoSimplificacion } from "@/lib/types";
 
 interface CognitivePanelProps {
   resultado: ResultadoSimplificacion;
+  textoOriginal: string;
   onRegistrar: () => void;
 }
 
-export function CognitivePanel({ resultado, onRegistrar }: CognitivePanelProps) {
+export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: CognitivePanelProps) {
   const voz = useSpeechSynthesis();
-  const [velocidad, setVelocidad] = useState(1);
+  const [velocidad, setVelocidad] = useState(0.9);
   const [pasoActual, setPasoActual] = useState(-1);
   const [leyendo, setLeyendo] = useState(false);
 
@@ -53,131 +54,175 @@ export function CognitivePanel({ resultado, onRegistrar }: CognitivePanelProps) 
       : 0;
 
   return (
-    <div className="space-y-5" data-focus-block="true">
+    <div className="lexi-cognitive" data-focus-block="true">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-            <IconBrain className="h-5 w-5" />
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-800">
+            <IconBrain className="h-6 w-6" />
           </span>
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900">Accesibilidad cognitiva</h3>
-            <p className="text-xs text-slate-500">Lectura Fácil UNE 153101 EX · pasos accionables</p>
+            <h3 className="text-xl font-black">Simplificar y espaciar</h3>
+            <p className="text-sm opacity-75">Menos palabras por idea, más espacio entre ideas · Lectura Fácil UNE 153101 EX</p>
           </div>
         </div>
-        <span className="lexi-chip bg-emerald-50 text-emerald-800">Motor algorítmico local</span>
+        <span className="lexi-chip bg-emerald-50 text-emerald-900">Motor local · sin APIs</span>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <MiniMetrica titulo="Palabras originales" valor={String(resultado.palabrasOriginales)} />
-        <MiniMetrica titulo="Tras simplificar" valor={String(resultado.palabrasSimplificadas)} />
-        <MiniMetrica titulo="Reducción léxica" valor={`${reduccion}%`} />
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="lexi-panel rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5" aria-labelledby="cognitivo-texto-title">
-          <h4 id="cognitivo-texto-title" className="mb-3 flex items-center gap-2 text-sm font-bold text-emerald-900">
-            <IconCheck className="h-4 w-4" />
-            Versión en Lectura Fácil
-          </h4>
-          <p className="lexi-reading text-sm leading-7 text-slate-800">
-            {resultado.texto || "Escribe texto académico para generar la versión simplificada."}
-          </p>
-          {resultado.glosario.length > 0 && (
-            <div className="mt-5">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-emerald-800">Glosario aclaratorio</p>
-              <dl className="space-y-2">
-                {resultado.glosario.map((termino) => (
-                  <div key={termino.termino} className="rounded-lg bg-white/80 p-3">
-                    <dt className="text-sm font-bold text-slate-900">{termino.termino}</dt>
-                    <dd className="text-xs text-slate-600">{termino.explicacion}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
-        </section>
-
-        <section className="lexi-panel rounded-2xl border border-slate-200 p-5" aria-labelledby="cognitivo-pasos-title">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h4 id="cognitivo-pasos-title" className="text-sm font-bold text-slate-900">Pasos numerados accionables</h4>
-            <div className="flex items-center gap-2">
-              <label htmlFor="cognitivo-speed" className="text-xs font-semibold text-slate-600">Velocidad</label>
-              <select
-                id="cognitivo-speed"
-                value={velocidad}
-                onChange={(event) => setVelocidad(Number(event.target.value))}
-                className="lexi-input w-20 py-1"
-              >
-                <option value={0.8}>0.8x</option>
-                <option value={1}>1.0x</option>
-                <option value={1.2}>1.2x</option>
-              </select>
-              <button
-                type="button"
-                aria-label="Iniciar lectura guiada paso a paso"
-                onClick={iniciarLectura}
-                disabled={leyendo}
-                className="lexi-btn-primary px-2.5 py-1.5"
-              >
-                <IconPlay className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Pausar la lectura guiada"
-                onClick={() => {
-                  voz.pausar();
-                }}
-                disabled={!voz.hablando || voz.enPausa}
-                className="lexi-btn-secondary px-2.5 py-1.5"
-              >
-                <IconPause className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Detener la lectura guiada"
-                onClick={detenerLectura}
-                className="lexi-btn-secondary px-2.5 py-1.5"
-              >
-                <IconStop className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-          <ol className="space-y-3" aria-live="polite">
-            {resultado.pasos.length === 0 ? (
-              <li className="text-sm text-slate-500">Los pasos aparecerán automáticamente.</li>
-            ) : (
-              resultado.pasos.map((paso, index) => (
-                <li
-                  key={paso}
-                  className={`flex gap-3 rounded-xl border p-3 text-sm leading-relaxed transition ${
-                    pasoActual === index
-                      ? "border-teal-500 bg-teal-50 text-teal-950 ring-2 ring-teal-200"
-                      : "border-slate-200 bg-white text-slate-700"
-                  }`}
+      <section className="lexi-card border-l-8 border-emerald-700 p-6" aria-labelledby="cognitivo-ideas-title">
+        <h4 id="cognitivo-ideas-title" className="text-lg font-black">Ideas clave</h4>
+        <p className="mt-1 text-sm opacity-75">Si solo pudieras recordar tres cosas, serían estas.</p>
+        {resultado.ideasClave.length === 0 ? (
+          <p className="mt-5 text-sm opacity-70">Escribe texto académico para generar las ideas clave.</p>
+        ) : (
+          <ol className="mt-5 grid gap-4">
+            {resultado.ideasClave.map((idea, indice) => (
+              <li key={`${idea}-${indice}`} className="lexi-idea-card">
+                <span className="lexi-idea-num" aria-hidden="true">{indice + 1}</span>
+                <p className="min-w-0 flex-1 text-base font-bold leading-relaxed">{idea}</p>
+                <button
+                  type="button"
+                  aria-label={`Escuchar la idea clave ${indice + 1}: ${idea}`}
+                  onClick={() => {
+                    voz.hablar(idea, velocidad);
+                    onRegistrar();
+                  }}
+                  className="lexi-btn-secondary shrink-0 px-3 text-xs"
                 >
-                  <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-700 text-xs font-bold text-white">
-                    {index + 1}
-                  </span>
-                  <span>{paso.replace(/^Paso \d+:\s*/, "")}</span>
-                </li>
-              ))
-            )}
+                  <IconVolume className="h-4 w-4" /> Escuchar
+                </button>
+              </li>
+            ))}
           </ol>
-          <p className="mt-4 flex items-center gap-2 text-xs font-semibold text-emerald-800">
-            <IconVolume className="h-4 w-4" />
-            {leyendo ? `Leyendo paso ${pasoActual + 1} de ${resultado.pasos.length}` : "Lectura guiada disponible"}
-          </p>
-        </section>
-      </div>
-    </div>
-  );
-}
+        )}
+      </section>
 
-function MiniMetrica({ titulo, valor }: { titulo: string; valor: string }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3">
-      <p className="text-2xl font-black tabular-nums text-slate-900">{valor}</p>
-      <p className="text-xs text-slate-500">{titulo}</p>
+      <section className="lexi-card p-6" aria-labelledby="cognitivo-texto-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h4 id="cognitivo-texto-title" className="flex items-center gap-2 text-lg font-black">
+            <IconCheck className="h-5 w-5 text-emerald-700" />
+            Texto en Lectura Fácil
+          </h4>
+          <span className="lexi-chip bg-slate-100 text-slate-800">
+            {resultado.palabrasOriginales} → {resultado.palabrasSimplificadas} palabras · {reduccion}% menos
+          </span>
+        </div>
+        <p className="mt-5 text-lg leading-[1.9]">{resultado.texto || "El texto simplificado aparecerá aquí."}</p>
+
+        {resultado.glosario.length > 0 && (
+          <div className="mt-6 border-t pt-5" style={{ borderColor: "var(--border-subtle)" }}>
+            <p className="mb-3 text-sm font-black">Palabras difíciles, explicadas fácil</p>
+            <dl className="grid gap-3">
+              {resultado.glosario.map((termino) => (
+                <div key={termino.termino} className="rounded-2xl p-4" style={{ background: "var(--bg-surface-alt)" }}>
+                  <dt className="text-sm font-black">{termino.termino}</dt>
+                  <dd className="mt-1 text-sm opacity-80">{termino.explicacion}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+
+        {textoOriginal.trim() && (
+          <details className="mt-6 border-t pt-5" style={{ borderColor: "var(--border-subtle)" }}>
+            <summary className="cursor-pointer text-sm font-bold opacity-75">Ver el texto original completo</summary>
+            <p className="mt-4 text-sm leading-relaxed opacity-80">{textoOriginal}</p>
+          </details>
+        )}
+      </section>
+
+      <section className="lexi-card p-6" aria-labelledby="cognitivo-pasos-title">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h4 id="cognitivo-pasos-title" className="text-lg font-black">Pasos, uno por uno</h4>
+            <p className="text-sm opacity-75">Cada paso es una acción corta. Avanza sin prisa.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="cognitivo-speed" className="text-xs font-bold">Velocidad</label>
+            <select
+              id="cognitivo-speed"
+              value={velocidad}
+              onChange={(evento) => setVelocidad(Number(evento.target.value))}
+              className="lexi-input w-20 py-2"
+            >
+              <option value={0.8}>0.8x</option>
+              <option value={0.9}>0.9x</option>
+              <option value={1}>1.0x</option>
+            </select>
+            <button
+              type="button"
+              aria-label="Iniciar lectura guiada paso a paso"
+              onClick={iniciarLectura}
+              disabled={leyendo || resultado.pasos.length === 0}
+              className="lexi-btn-primary px-3"
+            >
+              <IconPlay className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Pausar la lectura guiada"
+              onClick={() => voz.pausar()}
+              disabled={!voz.hablando || voz.enPausa}
+              className="lexi-btn-secondary px-3"
+            >
+              <IconPause className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Detener la lectura guiada"
+              onClick={detenerLectura}
+              disabled={!voz.hablando}
+              className="lexi-btn-secondary px-3"
+            >
+              <IconStop className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <ol className="grid gap-4" aria-live="polite">
+          {resultado.pasos.length === 0 ? (
+            <li className="text-sm opacity-70">Los pasos aparecerán automáticamente.</li>
+          ) : (
+            resultado.pasos.map((paso, indice) => (
+              <li
+                key={`${paso}-${indice}`}
+                className={`flex min-h-20 items-start gap-4 rounded-3xl border p-5 transition ${
+                  pasoActual === indice ? "ring-4 ring-emerald-300" : ""
+                }`}
+                style={{
+                  borderColor: pasoActual === indice ? "#15803d" : "var(--border-subtle)",
+                  background: "var(--bg-surface)",
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-base font-black text-white"
+                >
+                  {indice + 1}
+                </span>
+                <p className="min-w-0 flex-1 text-base font-semibold leading-relaxed">
+                  {paso.replace(/^Paso \d+:\s*/, "")}
+                </p>
+                <button
+                  type="button"
+                  aria-label={`Escuchar el paso ${indice + 1}`}
+                  onClick={() => {
+                    voz.hablar(paso, velocidad);
+                    onRegistrar();
+                  }}
+                  className="lexi-btn-secondary shrink-0 px-3 text-xs"
+                >
+                  <IconVolume className="h-4 w-4" /> Escuchar
+                </button>
+              </li>
+            ))
+          )}
+        </ol>
+
+        <p role="status" aria-live="polite" className="mt-5 flex items-center gap-2 text-sm font-bold opacity-75">
+          <IconVolume className="h-4 w-4" />
+          {leyendo ? `Leyendo paso ${pasoActual + 1} de ${resultado.pasos.length}` : "Lectura guiada disponible"}
+        </p>
+      </section>
     </div>
   );
 }

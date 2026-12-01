@@ -80,8 +80,13 @@ export function SensorialProvider({ children }: { children: React.ReactNode }) {
       setEstado((actual) => ({
         ...actual,
         perfil,
-        escalaFuente: perfil === "alto-contraste" ? Math.max(actual.escalaFuente, 1.1) : actual.escalaFuente,
-        reglaLectura: perfil === "dislexia-focus" ? true : actual.reglaLectura,
+        escalaFuente:
+          perfil === "alto-contraste"
+            ? Math.max(actual.escalaFuente, 1.1)
+            : perfil === "lectura-facil"
+              ? Math.min(actual.escalaFuente, 1.05)
+              : actual.escalaFuente,
+        reglaLectura: perfil === "dislexia-focus",
       }));
       activarPulso("success");
     },

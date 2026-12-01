@@ -117,13 +117,14 @@ export interface TerminoGlosario {
 
 export interface ResultadoSimplificacion {
   texto: string;
+  ideasClave: string[];
   pasos: string[];
   glosario: TerminoGlosario[];
   palabrasOriginales: number;
   palabrasSimplificadas: number;
 }
 
-export type PerfilSensorial = "calma" | "alto-contraste" | "dislexia-focus" | "alerta-visual";
+export type PerfilSensorial = "calma" | "alto-contraste" | "dislexia-focus" | "alerta-visual" | "lectura-facil";
 export type ModuloPrioritario = "visual" | "auditivo" | "cognitivo" | "signos" | "multimodal";
 export type PulsoVisual = "none" | "success" | "voice" | "sign" | "error";
 

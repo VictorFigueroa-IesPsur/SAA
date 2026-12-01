@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { CenterLibrary } from "@/components/CenterLibrary";
+import { IconBook, IconHands, IconLayers, IconPlus } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
+import { SectionTabs, type SeccionTab } from "@/components/SectionTabs";
 import { fetchMateriales, removeMaterial, saveSigno } from "@/lib/api";
 import type { Material, Signo } from "@/lib/types";
 
@@ -24,37 +26,50 @@ export function BibliotecaClient({ centroId, signos }: BibliotecaClientProps) {
       .catch(() => setAviso("No se pudo cargar la biblioteca del centro."));
   }, [centroId]);
 
+  const props = {
+    materiales,
+    signos: signosLocales,
+    onCargar: () => {
+      sensorial.activarPulso("success");
+      window.location.href = "/estudio";
+    },
+    onEliminar: (id: number) => {
+      void removeMaterial(id).then(() => {
+        setMateriales((actuales) => actuales.filter((material) => material.id !== id));
+        sensorial.activarPulso("error");
+      });
+    },
+    onAnadirSigno: async (datos: Record<string, unknown>) => {
+      const { signo } = await saveSigno({ ...datos, centroId });
+      if (signo) setSignosLocales((actuales) => [...actuales, signo]);
+      sensorial.activarPulso("success");
+    },
+    onEscuchar: (texto: string) => {
+      const audio = new Audio(`/api/tts?q=${encodeURIComponent(texto.slice(0, 500))}`);
+      void audio.play().catch(() => undefined);
+      sensorial.activarPulso("voice");
+    },
+  };
+
+  const tabs: SeccionTab[] = [
+    { id: "materiales", etiqueta: "Materiales", descripcion: `${materiales.length} adaptados`, icono: IconBook, contenido: <CenterLibrary {...props} vista="materiales" /> },
+    { id: "diccionario", etiqueta: "Diccionario LSE", descripcion: `${signosLocales.length} signos`, icono: IconHands, modulo: "signos", contenido: <CenterLibrary {...props} vista="diccionario" /> },
+    { id: "anadir", etiqueta: "Añadir signo", descripcion: "Ficha cinemática personalizada", icono: IconPlus, contenido: <CenterLibrary {...props} vista="anadir" /> },
+  ];
+
   return (
-    <div className="pt-12">
+    <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <header className="mb-8">
+        <span className="lexi-kicker">Biblioteca y diccionario del centro</span>
+        <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Todo el conocimiento adaptado, a un clic</h1>
+        <p className="mt-3 max-w-2xl text-sm opacity-75">Carga materiales, escucha su versión accesible y amplía el diccionario LSE de tu institución.</p>
+      </header>
       {aviso && (
-        <p role="status" aria-live="polite" className="mx-auto mb-4 max-w-[1400px] px-4 text-sm font-bold text-amber-700 sm:px-6 lg:px-8">
-          {aviso}
+        <p role="status" aria-live="polite" className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-amber-900">
+          {aviso} · <IconLayers className="inline h-4 w-4" /> Revisa las variables DB_* en Vercel.
         </p>
       )}
-      <CenterLibrary
-        materiales={materiales}
-        signos={signosLocales}
-        onCargar={() => {
-          sensorial.activarPulso("success");
-          window.location.href = "/estudio";
-        }}
-        onEliminar={(id) => {
-          void removeMaterial(id).then(() => {
-            setMateriales((actuales) => actuales.filter((material) => material.id !== id));
-            sensorial.activarPulso("error");
-          });
-        }}
-        onAnadirSigno={async (datos) => {
-          const { signo } = await saveSigno({ ...datos, centroId });
-          if (signo) setSignosLocales((actuales) => [...actuales, signo]);
-          sensorial.activarPulso("success");
-        }}
-        onEscuchar={(texto) => {
-          const audio = new Audio(`/api/tts?q=${encodeURIComponent(texto.slice(0, 500))}`);
-          void audio.play().catch(() => undefined);
-          sensorial.activarPulso("voice");
-        }}
-      />
+      <SectionTabs tabs={tabs} ariaLabel="Secciones de la biblioteca" idBase="biblioteca" />
     </div>
   );
 }

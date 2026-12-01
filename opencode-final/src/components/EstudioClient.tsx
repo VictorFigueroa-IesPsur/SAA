@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AdaptationStudio } from "@/components/AdaptationStudio";
 import { CognitiveStepCards } from "@/components/CognitiveStepCards";
-import { IconCheck, IconVolume } from "@/components/Icons";
+import { IconBrain, IconCheck, IconLayers, IconVolume } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
+import { SectionTabs, type SeccionTab } from "@/components/SectionTabs";
 import { fetchMateriales, saveSesion } from "@/lib/api";
 import { EXAMPLE_DRAFTS, simplifyText } from "@/lib/lexi";
 import type { AdaptacionDraft, Material, ModuloSesion, Signo, Usuario } from "@/lib/types";
@@ -58,85 +59,107 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
     sensorial.activarPulso("voice");
   };
 
+  const tabs: SeccionTab[] = [
+    {
+      id: "multimodal",
+      etiqueta: "Estudio multimodal",
+      descripcion: "Las cuatro pestañas de adaptación",
+      icono: IconLayers,
+      modulo: "multimodal",
+      contenido: (
+        <AdaptationStudio
+          centroId={centroId}
+          usuarios={usuarios}
+          autorId={autorId}
+          onAutorChange={setAutorId}
+          draft={draft}
+          onDraftChange={setDraft}
+          signos={signos}
+          transcripcion={transcripcion}
+          onTranscripcionChange={setTranscripcion}
+          onGuardado={(material) => {
+            setMateriales((actuales) => [material, ...actuales]);
+            sensorial.activarPulso("success");
+          }}
+          onRegistrarSesion={registrar}
+        />
+      ),
+    },
+    {
+      id: "lectura-facil",
+      etiqueta: "Lectura Fácil",
+      descripcion: "Ideas clave y pasos espaciados",
+      icono: IconBrain,
+      modulo: "cognitivo",
+      contenido: (
+        <div>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="lexi-kicker">Norma UNE 153101 EX</p>
+              <h2 className="text-2xl font-black">Texto original frente a adaptación</h2>
+            </div>
+            <button type="button" aria-label="Escuchar la versión en Lectura Fácil" onClick={() => hablar(simplificacion.texto)} className="lexi-btn-secondary px-3 text-xs">
+              <IconVolume className="h-4 w-4" /> Escuchar adaptación
+            </button>
+          </div>
+          <CognitiveStepCards textoOriginal={draft.contenido} resultado={simplificacion} onEscuchar={hablar} />
+        </div>
+      ),
+    },
+    {
+      id: "guardados",
+      etiqueta: "Materiales guardados",
+      descripcion: `${materiales.length} en el centro`,
+      icono: IconCheck,
+      contenido: (
+        <div>
+          <h2 className="mb-5 text-2xl font-black">Biblioteca rápida del centro</h2>
+          {materiales.length === 0 ? (
+            <p className="rounded-3xl border border-dashed p-8 text-center text-sm opacity-70" style={{ borderColor: "var(--border-subtle)" }}>
+              Aún no hay materiales. Guarda una adaptación en la primera pestaña.
+            </p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {materiales.map((material) => (
+                <li key={material.id} className="rounded-3xl border p-4" style={{ borderColor: "var(--border-subtle)" }}>
+                  <p className="text-sm font-black">{material.titulo}</p>
+                  <p className="mt-1 text-xs opacity-70">{material.glosas_lse.length} glosas · {material.pasos_cognitivos.length} pasos</p>
+                  <button
+                    type="button"
+                    aria-label={`Cargar material ${material.titulo} en el estudio`}
+                    onClick={() => {
+                      setDraft({
+                        asignatura: material.asignatura,
+                        titulo: material.titulo,
+                        contenido: material.contenido_original,
+                        descripcionGrafica: material.descripcion_visual_audio,
+                      });
+                      setTranscripcion(material.transcripcion_clase);
+                      sensorial.activarPulso("success");
+                    }}
+                    className="lexi-btn-secondary mt-3 w-full text-xs"
+                  >
+                    <IconCheck className="h-4 w-4" /> Cargar en estudio
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8">
-      <header className="mb-7">
-        <p className="text-xs font-bold uppercase tracking-widest text-teal-700">Estudio de adaptación multimodal</p>
-        <h1 className="mt-1 text-3xl font-black tracking-tight">De un apunte a cuatro experiencias accesibles</h1>
-        <p className="mt-2 max-w-2xl text-sm opacity-75">
-          Voz online MP3, transcripción y Lectura Fácil con semáforo de complejidad. Guarda cada adaptación en tu centro.
+    <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <header className="mb-8">
+        <span className="lexi-kicker">Estudio de adaptación multimodal</span>
+        <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">De un apunte a cuatro experiencias accesibles</h1>
+        <p className="mt-3 max-w-2xl text-sm opacity-75">
+          Voz online MP3, transcripción e ideas clave con pasos espaciados. El modo cognitivo simplifica el contenido, no solo lo hace más visible.
         </p>
       </header>
-
-      <AdaptationStudio
-        centroId={centroId}
-        usuarios={usuarios}
-        autorId={autorId}
-        onAutorChange={setAutorId}
-        draft={draft}
-        onDraftChange={setDraft}
-        signos={signos}
-        transcripcion={transcripcion}
-        onTranscripcionChange={setTranscripcion}
-        onGuardado={(material) => {
-          setMateriales((actuales) => [material, ...actuales]);
-          sensorial.activarPulso("success");
-        }}
-        onRegistrarSesion={registrar}
-      />
-
-      <section className="mt-12" aria-labelledby="pasos-title">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-teal-700">Lectura Fácil · UNE 153101 EX</p>
-            <h2 id="pasos-title" className="text-2xl font-black">Tarjetas con semáforo de complejidad</h2>
-          </div>
-          <button
-            type="button"
-            aria-label="Escuchar la versión en Lectura Fácil"
-            onClick={() => hablar(simplificacion.texto)}
-            className="lexi-btn-secondary px-3 text-xs"
-          >
-            <IconVolume className="h-4 w-4" /> Escuchar adaptación
-          </button>
-        </div>
-        <CognitiveStepCards
-          textoOriginal={draft.contenido}
-          resultado={simplificacion}
-          onEscuchar={hablar}
-        />
-      </section>
-
-      {materiales.length > 0 && (
-        <section className="mt-12" aria-labelledby="guardados-title">
-          <h2 id="guardados-title" className="text-2xl font-black">Materiales guardados en el centro</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {materiales.slice(0, 9).map((material) => (
-              <li key={material.id} className="rounded-3xl border p-4" style={{ borderColor: "var(--border-subtle)" }}>
-                <p className="text-sm font-black">{material.titulo}</p>
-                <p className="mt-1 text-xs opacity-70">{material.glosas_lse.length} glosas · {material.pasos_cognitivos.length} pasos</p>
-                <button
-                  type="button"
-                  aria-label={`Cargar material ${material.titulo} en el estudio`}
-                  onClick={() => {
-                    setDraft({
-                      asignatura: material.asignatura,
-                      titulo: material.titulo,
-                      contenido: material.contenido_original,
-                      descripcionGrafica: material.descripcion_visual_audio,
-                    });
-                    setTranscripcion(material.transcripcion_clase);
-                    sensorial.activarPulso("success");
-                  }}
-                  className="lexi-btn-secondary mt-3 w-full text-xs"
-                >
-                  <IconCheck className="h-4 w-4" /> Cargar en estudio
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <SectionTabs tabs={tabs} ariaLabel="Secciones del estudio de adaptación" idBase="estudio" />
     </div>
   );
 }

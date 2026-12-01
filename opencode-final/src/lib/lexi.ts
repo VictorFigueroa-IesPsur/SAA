@@ -8,21 +8,36 @@ import type {
 } from "@/lib/types";
 
 const REPLACEMENTS: Array<[string, string]> = [
+  ["El mecanismo de autoatención escalada por producto punto calcula pesos de relevancia entre todos los tokens de una secuencia de entrada", "La forma de elegir palabras importantes compara todas las palabras de la frase"],
   ["segmentación mediante redes de área local virtuales", "división de la red en grupos pequeños"],
+  ["permitiendo capturar dependencias a larga distancia en paralelo", "y encuentra relaciones lejanas al mismo tiempo"],
+  ["todos los tokens de una secuencia de entrada", "todas las palabras de la frase"],
+  ["mediante matrices Query, Key y Value", "con tres listas de números"],
   ["mecanismo de autoatención escalada por producto punto", "forma de elegir las palabras importantes"],
-  ["dominios de difusión", "grupos que reciben el mensaje"],
-  ["superficie de ataque lateral", "posibilidades de entrada no deseada"],
-  ["tráfico inter-VLAN", "datos entre grupos"],
-  ["cortafuegos perimetral", "cortafuegos que vigila la entrada"],
+  ["permite aislar dominios de difusión", "deja separar grupos"],
+  ["dominios de difusión en conmutadores de capa 2", "grupos en conmutadores"],
+  ["reduciendo la superficie de ataque lateral", "bajando el riesgo"],
+  ["obligando a que el tráfico inter-VLAN atraviese", "haciendo que los datos pasen por"],
+  ["dominios de difusión", "grupos"],
+  ["superficie de ataque lateral", "riesgo"],
+  ["tráfico inter-VLAN", "datos"],
+  ["cortafuegos perimetral", "cortafuegos"],
   ["conmutadores de capa 2", "conmutadores"],
-  ["dependencias a larga distancia", "relaciones entre palabras lejanas"],
+  ["dependencias a larga distancia", "relaciones lejanas"],
   ["matrices Query, Key y Value", "tres listas de números"],
   ["tokens de una secuencia de entrada", "palabras de la frase"],
   ["cálculo paralelo", "cálculo al mismo tiempo"],
   ["inteligencia artificial", "IA"],
   ["transformer", "modelo que lee frases completas"],
-  [" VLAN ", " red pequeña "],
   [" IEEE 802.1Q", ""],
+  [" a nivel de ", " en "],
+  [" con el fin de ", " para "],
+  [" con objeto de ", " para "],
+  [" por medio de ", " con "],
+  [" debido a que ", " porque "],
+  [" en caso de que ", " si "],
+  [" para poder ", " para "],
+  [" llevar a cabo ", " hacer "],
   [" algoritmo ", " pasos "],
   [" implementar ", " poner en marcha "],
   [" optimizar ", " mejorar "],
@@ -33,6 +48,7 @@ const REPLACEMENTS: Array<[string, string]> = [
   [" reduciendo ", " bajando "],
   [" capturar ", " encontrar "],
   [" mediante ", " con "],
+  [" realizar ", " hacer "],
   [" adicionalmente ", " además "],
   [" posteriormente ", " después "],
   [" aproximadamente ", " cerca de "],
@@ -92,11 +108,50 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+const ENLACES = new Set([
+  "a", "al", "con", "de", "del", "en", "la", "las", "el", "los", "o", "por", "para", "que", "y",
+]);
+
+/** Divide frases largas en ideas cortas: el objetivo cognitivo es separar, no adornar. */
+function dividirEnIdeas(sentences: string[]): string[] {
+  const ideas: string[] = [];
+  for (const sentence of sentences) {
+    const limpia = sentence.replace(/[.!?]+$/, "").replace(/\s+/g, " ").trim();
+    if (!limpia) continue;
+    const fragmentos = limpia
+      .split(/[,;:]|\s+y\s+|\s+pero\s+|\s+porque\s+/i)
+      .map((fragmento) => fragmento.trim())
+      .filter((fragmento) => fragmento.length > 0);
+
+    for (const fragmento of fragmentos) {
+      const palabras = fragmento.split(" ");
+      if (palabras.length <= 20) {
+        ideas.push(capitalize(fragmento));
+        continue;
+      }
+      for (let indice = 0; indice < palabras.length; ) {
+        const trozo = palabras.slice(indice, indice + 18);
+        while (
+          trozo.length > 1 &&
+          ENLACES.has(trozo[trozo.length - 1].toLowerCase().replace(/[.,;:]$/, ""))
+        ) {
+          trozo.pop();
+        }
+        if (trozo.length === 0) break;
+        ideas.push(capitalize(trozo.join(" ")));
+        indice += trozo.length;
+      }
+    }
+  }
+  return ideas.slice(0, 8).map((idea) => idea.replace(/[.\s]+$/, ""));
+}
+
 export function simplifyText(text: string): ResultadoSimplificacion {
   const original = text.trim();
   if (!original) {
     return {
       texto: "",
+      ideasClave: [],
       pasos: [],
       glosario: [],
       palabrasOriginales: 0,
@@ -109,13 +164,16 @@ export function simplifyText(text: string): ResultadoSimplificacion {
   for (const [complexTerm, simpleTerm] of ordered) {
     simplified = simplified.replace(new RegExp(escapeRegExp(complexTerm), "gi"), simpleTerm);
   }
-  simplified = simplified.replace(/\s{2,}/g, " ").replace(/\s+([.,;:])/g, "$1").trim();
+  simplified = simplified
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,;:)])/g, "$1")
+    .replace(/(\()\s+/g, "$1")
+    .trim();
 
   const sentences = splitSentences(simplified).slice(0, 6);
-  const pasos = sentences.map((sentence, index) => {
-    const clean = sentence.replace(/[.!?]+$/, "");
-    return `Paso ${index + 1}: ${capitalize(clean)}.`;
-  });
+  const ideas = dividirEnIdeas(sentences);
+  const texto = ideas.length > 0 ? `${ideas.join(". ")}.` : simplified;
+  const pasos = ideas.map((idea, index) => `Paso ${index + 1}: ${idea}.`);
 
   const lowerOriginal = original.toLocaleLowerCase("es");
   const glosario = GLOSSARY.filter((item) =>
@@ -123,11 +181,12 @@ export function simplifyText(text: string): ResultadoSimplificacion {
   ).slice(0, 6);
 
   return {
-    texto: simplified,
+    texto,
+    ideasClave: ideas.slice(0, 3),
     pasos,
     glosario,
-    palabrasOriginales: original.split(/\s+/).length,
-    palabrasSimplificadas: simplified.split(/\s+/).length,
+    palabrasOriginales: original.split(/\s+/).filter(Boolean).length,
+    palabrasSimplificadas: texto.split(/\s+/).filter(Boolean).length,
   };
 }
 

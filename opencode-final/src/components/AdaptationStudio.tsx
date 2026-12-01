@@ -317,6 +317,7 @@ export function AdaptationStudio({
             {tabActiva === "cognitivo" && (
               <CognitivePanel
                 resultado={simplificacion}
+                textoOriginal={draft.contenido}
                 onRegistrar={() => onRegistrarSesion("cognitivo", "motor-lectura-facil")}
               />
             )}

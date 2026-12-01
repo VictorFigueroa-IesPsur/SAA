@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useSensorial } from "@/components/SensorialProvider";
-import { IconAlert, IconBridge, IconEye, IconFocus, IconHands, IconReset } from "@/components/Icons";
+import { IconAlert, IconBrain, IconBridge, IconEye, IconFocus, IconHands, IconReset } from "@/components/Icons";
 import type { PerfilSensorial } from "@/lib/types";
 
 const PERFILES: Array<{
@@ -15,7 +15,8 @@ const PERFILES: Array<{
 }> = [
   { id: "calma", nombre: "Lectura Calma", detalle: "Papel cálido, antifatiga", icono: IconEye, clase: "bg-[#c2410c] text-white" },
   { id: "alto-contraste", nombre: "Baja Visión", detalle: "Alto contraste AAA", icono: IconAlert, clase: "bg-[#facc15] text-black" },
-  { id: "dislexia-focus", nombre: "Dislexia / TDAH", detalle: "Espaciado y regla", icono: IconFocus, clase: "bg-[#15803d] text-white" },
+  { id: "dislexia-focus", nombre: "Dislexia / TDAH", detalle: "Espaciado de letras y regla", icono: IconFocus, clase: "bg-[#15803d] text-white" },
+  { id: "lectura-facil", nombre: "Lectura Fácil", detalle: "Simplifica y separa ideas", icono: IconBrain, clase: "bg-emerald-700 text-white" },
   { id: "alerta-visual", nombre: "Alerta Visual Sorda", detalle: "Pulsos háptico-visuales", icono: IconHands, clase: "bg-violet-700 text-white" },
 ];
 
