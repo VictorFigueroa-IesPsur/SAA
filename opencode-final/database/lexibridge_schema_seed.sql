@@ -139,58 +139,98 @@ INSERT INTO materiales_educativos (
 (
   1, 1, 'Sistemas Informáticos y Redes',
   'Arquitectura de Redes Segmentadas con VLANs y Firewall',
-  'La segmentación mediante redes de área local virtuales (VLAN IEEE 802.1Q) permite aislar dominios de difusión en conmutadores de capa 2, reduciendo la superficie de ataque lateral y obligando a que el tráfico inter-VLAN atraviese un cortafuegos perimetral.',
-  'Una VLAN divide una red grande en varias redes pequeñas y seguras. Así, los ordenadores de administración no se mezclan con los ordenadores de los alumnos. Un cortafuegos vigila los datos que pasan de una red a otra.',
+  'La segmentación mediante redes de área local virtuales (VLAN IEEE 802.1Q) permite aislar dominios de difusión en conmutadores de capa 2, reduciendo la superficie de ataque lateral y obligando a que el tráfico inter-VLAN atraviese un cortafuegos perimetral o un router con capacidades de inspección. Cada VLAN se identifica con una etiqueta en la trama Ethernet, de modo que los equipos pertenecientes a una VLAN solo reciben tráfico de difusión de su propio segmento. Esta práctica mejora el rendimiento, simplifica la administración y refuerza la seguridad, ya que un incidente en la red de alumnos no compromete directamente los servidores administrativos. Para comunicar dos VLANs es necesario enrutar el tráfico, lo que permite aplicar políticas de filtrado, listas de control de acceso y registro de eventos.',
+  'Una VLAN divide una red grande en redes pequeñas. Cada grupo tiene su propio espacio. Los ordenadores de alumnos no se mezclan con los de administración. Un cortafuegos revisa los datos que pasan de un grupo a otro. Así la red es más segura y más fácil de cuidar.',
   JSON_ARRAY(
-    'Paso 1: Separar los equipos por grupos de trabajo usando etiquetas VLAN.',
-    'Paso 2: Configurar el switch para que cada grupo tenga su propio canal privado.',
-    'Paso 3: Activar el firewall para revisar y autorizar el paso de datos entre grupos.'
+    'Paso 1: Identificar los grupos de la red: administración, aulas, servidores e invitados.',
+    'Paso 2: Crear una VLAN para cada grupo y asignarle un número identificador.',
+    'Paso 3: Configurar los puertos del switch: puertos de acceso para equipos y puertos troncales para unir switches.',
+    'Paso 4: Configurar el router o firewall para permitir solo el tráfico necesario entre VLANs.',
+    'Paso 5: Comprobar la comunicación con pruebas de ping y revisar el registro del firewall.'
   ),
-  'Diagrama de topología en estrella: En el centro aparece un cortafuegos OPNsense conectado a un switch gestionable. Del switch salen tres ramas diferenciadas por colores: azul para Administración, verde para Aulas y naranja para Servidores.',
-  '[00:00] Bienvenidos a la sesión de redes. Hoy veremos cómo aislar el tráfico de aula mediante VLANs 802.1Q y filtrar paquetes en el firewall perimetral.',
+  'Diagrama de topología en estrella. En el centro aparece un cortafuegos OPNsense conectado a un switch gestionable. Del switch salen tres ramas con colores: azul para Administración (VLAN 10), verde para Aulas (VLAN 20) y naranja para Servidores (VLAN 30). Una línea roja discontinua indica tráfico bloqueado entre Aulas y Servidores. Iconos de ordenador, servidor y escudo ayudan a identificar cada zona. Debajo hay una tabla simple con columnas: VLAN, nombre, red IP y puerto del switch.',
+  '[00:00] Bienvenidos a la sesión de redes. Hoy veremos cómo aislar el tráfico de aula mediante VLANs 802.1Q. [00:35] Primero identificamos los grupos: administración, aulas y servidores. [01:10] Después configuramos el switch con puertos de acceso y troncales. [02:00] Por último, el cortafuegos decide qué tráfico puede pasar entre VLANs. [02:40] Recordad: segmentar la red reduce riesgos y facilita la administración.',
   JSON_ARRAY('HOY', 'NOSOTROS', 'APRENDER', 'RED', 'DIVIDIR', 'SEGURIDAD', 'CORTAFUEGOS', 'PROTEGER')
+),
+(
+  1, 2, 'Montaje y Mantenimiento de Equipos',
+  'Prevención de Riesgos y Seguridad en el Taller',
+  'El trabajo en un taller de montaje y mantenimiento de equipos informáticos exige aplicar medidas de prevención de riesgos laborales antes, durante y después de cada intervención. Antes de abrir un equipo, es imprescindible desconectarlo de la corriente eléctrica, descargar la electricidad estática mediante pulsera antiestática y organizar el espacio de trabajo. Durante la manipulación de componentes, se deben evitar golpes, humedad y contacto con líquidos, prestando especial atención a baterías, fuentes de alimentación y condensadores. Al finalizar, el técnico debe verificar el montaje, gestionar correctamente los residuos electrónicos y documentar la intervención. Estas medidas protegen la salud de la persona, evitan daños en el hardware y garantizan un entorno profesional seguro.',
+  'En el taller hay que trabajar con cuidado. Antes de tocar un ordenador, se apaga y se desenchufa. También se usa pulsera antiestática. Durante la reparación, se cuidan las piezas y se evita el agua. Al terminar, se revisa el equipo y se recogen los residuos. Estas normas protegen a la persona y al ordenador.',
+  JSON_ARRAY(
+    'Paso 1: Apagar el equipo, desenchufarlo y retirar cables o dispositivos conectados.',
+    'Paso 2: Colocarse la pulsera antiestática y preparar una mesa limpia y ordenada.',
+    'Paso 3: Abrir el equipo con las herramientas adecuadas y guardar los tornillos en un recipiente.',
+    'Paso 4: Manipular los componentes por los bordes, sin tocar conectores ni circuitos sensibles.',
+    'Paso 5: Volver a montar, comprobar el funcionamiento y dejar el puesto limpio.'
+  ),
+  'Ilustración de un taller con una mesa de trabajo ordenada. Sobre la mesa hay un ordenador abierto, una pulsera antiestática azul conectada a tierra, destornilladores, recipientes para tornillos y una alfombrilla. Señales visuales indican: “Desenchufar”, “Usar pulsera antiestática”, “No líquidos” y “Recoger residuos”. A la derecha se ve un técnico con guantes y gafas de protección revisando una placa base.',
+  '[00:00] Hola a todos. Antes de abrir un equipo, lo primero es la seguridad. [00:25] Apagamos, desenchufamos y usamos pulsera antiestática. [01:00] Durante el montaje, manipulamos las piezas con cuidado y por los bordes. [01:40] Al terminar, comprobamos que todo funciona y dejamos el taller recogido. [02:10] La seguridad protege a las personas y también a los equipos.',
+  JSON_ARRAY('SEGURIDAD', 'TALLER', 'ORDENADOR', 'APAGAR', 'DESENCHUFAR', 'CUIDADO', 'REVISAR')
 ),
 (
   2, 11, 'Inteligencia Artificial Aplicada',
   'Funcionamiento de la Atención en Modelos Transformer',
-  'El mecanismo de autoatención escalada por producto punto calcula pesos de relevancia entre todos los tokens de una secuencia de entrada mediante matrices Query, Key y Value, permitiendo capturar dependencias a larga distancia en paralelo.',
-  'Un modelo Transformer lee todas las palabras de una frase al mismo tiempo. Para entender el significado, calcula qué palabras tienen más relación entre sí, como unir un sujeto con su verbo aunque estén lejos.',
+  'El mecanismo de autoatención escalada por producto punto calcula pesos de relevancia entre todos los tokens de una secuencia de entrada mediante matrices Query, Key y Value, permitiendo capturar dependencias a larga distancia en paralelo. A diferencia de las redes recurrentes, que procesan la información paso a paso, los Transformers pueden analizar toda la secuencia simultáneamente y asignar mayor importancia a las palabras contextualmente relacionadas. La arquitectura multi-cabeza repite este proceso en varios subespacios, capturando relaciones sintácticas y semánticas diferentes. Posteriormente, las capas feed-forward, la normalización y las conexiones residuales estabilizan el aprendizaje. Este diseño es la base de muchos modelos actuales de lenguaje, traducción, resumen y generación de código.',
+  'Un modelo Transformer lee todas las palabras de una frase a la vez. No las lee una por una. Para entender la frase, compara cada palabra con las demás. Así sabe qué palabras son importantes entre sí. Por ejemplo, puede unir un pronombre con la palabra correcta, aunque estén lejos. Esto ayuda a traducir, resumir y responder preguntas.',
   JSON_ARRAY(
-    'Paso 1: Convertir cada palabra de la frase en una lista de números llamada vector.',
-    'Paso 2: Comparar cada palabra con todas las demás para medir su relación.',
-    'Paso 3: Dar más importancia a las palabras clave para generar la respuesta final.'
+    'Paso 1: Convertir cada palabra o token en números que el modelo pueda procesar.',
+    'Paso 2: Crear las matrices Query, Key y Value para cada token.',
+    'Paso 3: Comparar tokens y calcular qué palabras deben prestarse más atención.',
+    'Paso 4: Combinar la información importante en una nueva representación.',
+    'Paso 5: Pasar el resultado por capas adicionales para generar la salida final.'
   ),
-  'Gráfico matricial de calor (heatmap): Muestra las palabras de una oración en ambos ejes. Las celdas más brillantes conectan los pronombres con los sustantivos a los que hacen referencia.',
-  '[00:00] En esta clase analizamos por qué los Transformers superan a las redes recurrentes gracias al cálculo paralelo de atención.',
+  'Gráfico matricial de calor. En el eje horizontal y vertical aparece la frase “El alumno que llegó tarde entregó la tarea”. Las celdas más brillantes conectan “alumno” con “entregó” y “que” con “llegó”. A la derecha hay tres bloques etiquetados Query, Key y Value, con flechas hacia una matriz de atención y después hacia la salida del modelo.',
+  '[00:00] En esta clase analizamos la atención en los modelos Transformer. [00:30] A diferencia de las redes recurrentes, el Transformer lee toda la secuencia en paralelo. [01:10] Cada palabra se compara con las demás mediante Query, Key y Value. [01:50] Las celdas más brillantes del mapa de atención muestran qué relaciones son más importantes. [02:30] Gracias a esto, el modelo entiende mejor el contexto completo.',
   JSON_ARRAY('INTELIGENCIA-ARTIFICIAL', 'LEER', 'PALABRA', 'TODAS', 'JUNTAS', 'RELACIONAR', 'ENTENDER', 'FRASE')
+),
+(
+  2, 12, 'Accesibilidad Digital',
+  'Principios WCAG para Contenido Educativo Inclusivo',
+  'Las Pautas de Accesibilidad para el Contenido Web (WCAG) proporcionan un marco técnico para que personas con distintas capacidades puedan percibir, comprender, navegar e interactuar con contenidos digitales. Sus cuatro principios fundamentales son: perceptible, operable, comprensible y robusto. En un contexto educativo, esto implica ofrecer alternativas textuales para imágenes, subtítulos o transcripciones para audio, contraste suficiente, navegación por teclado, estructura semántica clara y mensajes de error comprensibles. Aplicar WCAG no solo beneficia al alumnado con discapacidad, sino que mejora la experiencia general: contenidos mejor organizados, más legibles y utilizables en diferentes dispositivos. La accesibilidad debe incorporarse desde el diseño, no añadirse al final como un parche.',
+  'Las reglas WCAG ayudan a que una web la puedan usar más personas. Una web accesible se puede ver, entender y usar con facilidad. Por ejemplo: las imágenes deben tener texto alternativo. Los vídeos necesitan subtítulos. Los botones se deben poder usar con teclado. Cuando una web es accesible, mejora para todos.',
+  JSON_ARRAY(
+    'Paso 1: Hacer el contenido perceptible: texto alternativo, contraste y subtítulos.',
+    'Paso 2: Hacerlo operable: teclado, foco visible y controles claros.',
+    'Paso 3: Hacerlo comprensible: lenguaje claro, estructura y mensajes de ayuda.',
+    'Paso 4: Hacerlo robusto: HTML semántico compatible con tecnologías de apoyo.',
+    'Paso 5: Revisar con usuarios y herramientas automáticas antes de publicar.'
+  ),
+  'Infografía dividida en cuatro bloques con iconos: ojo para Perceptible, teclado para Operable, libro para Comprensible y engranaje para Robusto. Cada bloque tiene dos ejemplos prácticos. En la parte inferior aparece una barra con el mensaje: “Diseñar con accesibilidad desde el inicio”. Los colores tienen alto contraste y etiquetas visibles.',
+  '[00:00] Hoy hablamos de accesibilidad digital en educación. [00:25] Las WCAG se basan en cuatro principios: perceptible, operable, comprensible y robusto. [01:05] Si una imagen tiene texto alternativo, una persona ciega puede entenderla con un lector de pantalla. [01:45] Si un botón se puede usar con teclado, más personas pueden navegar. [02:20] La accesibilidad no es un extra: es parte de la calidad del contenido.',
+  JSON_ARRAY('ACCESIBILIDAD', 'WEB', 'VER', 'ENTENDER', 'TECLADO', 'SUBTITULOS', 'AYUDA')
 ),
 (
   3, 19, 'Lengua y Comunicación',
   'Cómo hacer un resumen claro',
-  'Un resumen es un texto breve que recoge las ideas principales de un contenido más largo, eliminando detalles secundarios y manteniendo la información esencial con palabras propias.',
-  'Un resumen cuenta lo más importante de un texto. Usa pocas palabras. No copia todo. Explica solo las ideas principales.',
+  'Un resumen es un texto breve que recoge las ideas principales de un contenido más largo, eliminando detalles secundarios, ejemplos repetitivos y datos accesorios, pero manteniendo la información esencial con palabras propias. Para elaborar un buen resumen conviene realizar una primera lectura comprensiva, identificar el tema central, subrayar las ideas clave y reconocer la estructura del texto original. Después, se redacta una versión más corta con frases claras, conectores sencillos y un orden lógico. El resumen no debe incluir opiniones personales ni copiar literalmente frases largas, salvo términos técnicos imprescindibles. Su finalidad es demostrar comprensión y facilitar el estudio, la memorización y la comunicación de la información.',
+  'Un resumen cuenta lo más importante de un texto. Es corto y claro. No copia todo el texto. No añade opiniones. Usa tus propias palabras. Sirve para entender y estudiar mejor.',
   JSON_ARRAY(
-    'Paso 1: Lee el texto completo con calma.',
-    'Paso 2: Subraya las ideas más importantes.',
-    'Paso 3: Escribe esas ideas con tus propias palabras.'
+    'Paso 1: Leer el texto completo con calma para entender el tema general.',
+    'Paso 2: Subrayar las ideas principales y marcar las palabras importantes.',
+    'Paso 3: Separar las ideas principales de los ejemplos o detalles secundarios.',
+    'Paso 4: Escribir un borrador corto con tus propias palabras.',
+    'Paso 5: Revisar que el resumen sea claro, breve y fiel al texto original.'
   ),
-  'Esquema con tres cajas: leer, subrayar y escribir. Flechas muestran el orden de los pasos.',
-  '[00:00] Hoy vamos a aprender a hacer un resumen. Primero leemos, luego subrayamos y al final escribimos lo importante.',
-  JSON_ARRAY('HOY', 'APRENDER', 'RESUMEN', 'LEER', 'ESCRIBIR', 'IMPORTANTE')
+  'Esquema visual en cinco pasos con iconos: un libro abierto, un marcador amarillo, dos columnas de “importante” y “secundario”, un lápiz escribiendo y una marca de revisión. Flechas conectan los pasos de izquierda a derecha. Debajo aparece un ejemplo de texto largo tachado y un recuadro verde con el resumen final.',
+  '[00:00] Hoy vamos a aprender a hacer un resumen. [00:20] Primero leemos el texto completo. [00:45] Después subrayamos las ideas principales. [01:15] Quitamos ejemplos y detalles secundarios. [01:40] Por último, escribimos lo importante con nuestras propias palabras y lo revisamos.',
+  JSON_ARRAY('HOY', 'APRENDER', 'RESUMEN', 'LEER', 'SUBRAYAR', 'ESCRIBIR', 'IMPORTANTE')
 ),
 (
   4, 26, 'Tecnología y Digitalización',
   'Qué es la ciberseguridad',
-  'La ciberseguridad comprende el conjunto de prácticas, tecnologías y procesos diseñados para proteger sistemas, redes y datos frente a ataques digitales, accesos no autorizados y daños.',
-  'La ciberseguridad protege ordenadores y datos. Evita que personas no autorizadas entren. También ayuda a evitar daños y robos de información.',
+  'La ciberseguridad comprende el conjunto de prácticas, tecnologías y procesos diseñados para proteger sistemas, redes, programas y datos frente a ataques digitales, accesos no autorizados, robos o daños. Incluye medidas técnicas como antivirus, cortafuegos, cifrado, copias de seguridad y autenticación multifactor, pero también hábitos humanos como usar contraseñas robustas, detectar correos de phishing y mantener los dispositivos actualizados. En el ámbito educativo, la ciberseguridad es especialmente importante porque se manejan datos personales del alumnado, materiales docentes y plataformas de aprendizaje. Un incidente puede interrumpir clases, causar pérdida de información o exponer datos sensibles. Por eso, la seguridad digital es una responsabilidad compartida entre el centro, el profesorado y el alumnado.',
+  'La ciberseguridad protege ordenadores, móviles y datos. Sirve para evitar robos, virus y accesos no permitidos. También depende de nuestras acciones. Es importante usar contraseñas seguras, desconfiar de mensajes raros y actualizar los dispositivos. Cuidar la seguridad digital ayuda a toda la clase.',
   JSON_ARRAY(
-    'Paso 1: Usar contraseñas seguras y diferentes.',
-    'Paso 2: No abrir enlaces sospechosos.',
-    'Paso 3: Actualizar los dispositivos y programas.'
+    'Paso 1: Crear contraseñas largas, diferentes y difíciles de adivinar.',
+    'Paso 2: Activar la verificación en dos pasos cuando esté disponible.',
+    'Paso 3: Desconfiar de enlaces, archivos o mensajes inesperados.',
+    'Paso 4: Actualizar el sistema y las aplicaciones con frecuencia.',
+    'Paso 5: Hacer copias de seguridad de los archivos importantes.'
   ),
-  'Ilustración de un escudo protegiendo un ordenador portátil, con iconos de candado, contraseña y actualización.',
-  '[00:00] La ciberseguridad es como un escudo digital. Nos ayuda a proteger nuestros datos y dispositivos.',
-  JSON_ARRAY('SEGURIDAD', 'PROTEGER', 'ORDENADOR', 'DATOS', 'CONTRASEÑA')
+  'Ilustración de un escudo digital delante de un portátil, una tablet y un móvil. Alrededor aparecen iconos de candado, huella digital, copia de seguridad en la nube y aviso de phishing. Un cartel rojo marca un correo sospechoso y un cartel verde marca una contraseña segura. La escena transmite protección, atención y buenos hábitos digitales.',
+  '[00:00] La ciberseguridad es como un escudo digital. [00:20] Protege nuestros dispositivos y nuestros datos. [00:50] No solo depende de programas: también depende de nuestros hábitos. [01:20] Usa contraseñas seguras, activa la verificación en dos pasos y cuidado con el phishing. [02:00] Actualizar y hacer copias de seguridad evita muchos problemas.',
+  JSON_ARRAY('SEGURIDAD', 'PROTEGER', 'ORDENADOR', 'DATOS', 'CONTRASEÑA', 'CUIDADO', 'AYUDA')
 );
 
 INSERT INTO diccionario_signos (
@@ -223,10 +263,15 @@ INSERT INTO sesiones_accesibilidad (
 (1, 4, 1, 'cognitivo', 'motor-lectura-facil', 15, 540),
 (1, 5, 1, 'voz_a_signos', 'conversor-glosas-lse', 10, 300),
 (1, 7, 1, 'signos_a_voz', 'groq-whisper-tiempo-real', 850, 420),
-(2, 13, 2, 'signos_a_voz', 'groq-whisper', 780, 420),
-(2, 14, 2, 'visual', 'msedge-tts', 140, 360),
-(2, 15, 2, 'cognitivo', 'motor-lectura-facil', 18, 510),
-(3, 21, 3, 'visual', 'msedge-tts', 110, 300),
-(3, 23, 3, 'cognitivo', 'motor-lectura-facil', 20, 450),
+(1, 6, 2, 'cognitivo', 'motor-lectura-facil', 14, 560),
+(2, 13, 3, 'signos_a_voz', 'groq-whisper', 780, 420),
+(2, 14, 3, 'visual', 'msedge-tts', 140, 360),
+(2, 15, 3, 'cognitivo', 'motor-lectura-facil', 18, 510),
+(2, 16, 5, 'auditivo', 'groq-whisper', 920, 580),
+(2, 13, 5, 'voz_a_signos', 'conversor-glosas-lse', 12, 400),
+(3, 21, 6, 'visual', 'msedge-tts', 110, 300),
+(3, 23, 6, 'cognitivo', 'motor-lectura-facil', 20, 450),
+(3, 22, 6, 'auditivo', 'groq-whisper', 880, 520),
 (4, 28, 4, 'visual', 'msedge-tts', 130, 320),
-(4, 30, 4, 'cognitivo', 'motor-lectura-facil', 16, 390);
+(4, 30, 4, 'cognitivo', 'motor-lectura-facil', 16, 390),
+(4, 29, 4, 'signos_a_voz', 'groq-whisper-tiempo-real', 840, 410);
