@@ -28,12 +28,12 @@
 
 | Variable | Descripción |
 |---|---|
-| `DB_HOST` | Host de MariaDB/TiDB Cloud |
+| `DB_HOST` | Host de MariaDB/TiDB Cloud alcanzable desde Vercel (nunca `127.0.0.1` en serverless) |
 | `DB_PORT` | Puerto (3306 por defecto) |
 | `DB_USER` | Usuario de base de datos |
 | `DB_PASSWORD` | Contraseña |
 | `DB_NAME` | `lexibridge_db` |
-| `DB_SSL` | `false` en local; `true` en Vercel + TiDB Cloud |
+| `DB_SSL` | `false` en local; `true` en Vercel + TiDB Cloud (con `rejectUnauthorized: false`) |
 | `AUTH_SECRET` | Secreto largo y aleatorio para firmar la cookie de sesión |
 
 ## Arquitectura
@@ -46,9 +46,9 @@
 
 ## Despliegue en Vercel
 
-1. Importa el repositorio en Vercel con el preset **Next.js**.
-2. Configura las variables de entorno anteriores con `DB_SSL=true` y los valores de tu instancia MariaDB/TiDB Cloud.
-3. Despliega. La capa de datos se ejecuta en Runtime Node.js; no se usan APIs externas de pago.
+1. Importa el repositorio en Vercel con el preset **Next.js** y Root Directory `opencode-final`.
+2. Configura las variables de entorno anteriores con `DB_SSL=true` y los valores de tu instancia MariaDB/TiDB Cloud. En Vercel, `127.0.0.1` apunta a la propia función y no funciona.
+3. Redespliega tras guardar el Root Directory o las variables. La capa de datos se ejecuta en Runtime Node.js; no se usan APIs externas de pago.
 
 ## Accesibilidad
 

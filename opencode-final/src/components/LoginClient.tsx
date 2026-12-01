@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { IconArrow, IconBridge, IconCheck, IconEye, IconUsers, IconVolume } from "@/components/Icons";
+import { IconArrow, IconCheck, IconEye, IconUsers, IconVolume } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
 import { escribirCodigoLogin, limpiarDemoLogin, seleccionarCentroLogin, type SeleccionLoginState } from "@/lib/login-demo";
 import type { Centro } from "@/lib/types";
@@ -13,7 +13,7 @@ interface LoginClientProps {
   modoDemo?: boolean;
 }
 
-const PASOS = ["Elegir centro", "Código de acceso", "Entrar al aula"];
+const PASOS = ["Centro", "Código", "Entrar"];
 
 export function LoginClient({ centros, modoDemo = false }: LoginClientProps) {
   const router = useRouter();
@@ -88,44 +88,54 @@ export function LoginClient({ centros, modoDemo = false }: LoginClientProps) {
   };
 
   return (
-    <main className="relative mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+    <main className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       {modoDemo && (
-        <div role="status" aria-live="polite" className="mb-8 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">
-          Modo demostración: MariaDB no responde en este despliegue. Se muestran los 4 centros semilla; el código se validará en servidor al iniciar sesión.
+        <div role="status" aria-live="polite" className="mb-6 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">
+          Modo demostración: no se pudo conectar con MariaDB. Se muestran los 4 centros semilla para explorar la interfaz, pero el acceso real requiere corregir las variables DB_* y la red desde Vercel.
         </div>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <section className="space-y-8 lg:col-span-7" aria-labelledby="login-hero-title">
+      <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+        <section className="xl:col-span-7" aria-labelledby="login-hero-title">
           <div className="lexi-hero">
-            <span className="lexi-chip bg-white/15 text-white ring-1 ring-white/25">Acceso institucional B2B</span>
-            <h1 id="login-hero-title" className="mt-6 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Un puente entre todas las <span className="text-amber-300">formas de aprender</span>
+            <div className="flex flex-wrap items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/lexibridge-logo.png" alt="Logotipo de LexiBridge" className="h-16 w-16 rounded-2xl object-cover ring-2 ring-white/20" />
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.24em] text-amber-200">Acceso institucional B2B</p>
+                <p className="text-sm font-semibold text-white/75">Tu aula sensorial te espera</p>
+              </div>
+            </div>
+
+            <h1 id="login-hero-title" className="mt-8 max-w-4xl text-4xl font-black leading-[0.98] tracking-tight sm:text-6xl">
+              Entra al aula.
+              <span className="block text-teal-100">Cada perfil cuenta.</span>
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
-              Elige tu centro, escribe su código y entra en un aula que se adapta a la visión, la audición, la lectura y la Lengua de Signos.
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85">
+              Elige tu centro, valida el código institucional y accede a un entorno que se adapta a visión, audición, lectura y Lengua de Signos.
             </p>
-            <div className="mt-9 grid gap-3 sm:grid-cols-3">
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
               {[
-                ["4", "centros conectados"],
-                ["4", "modos sensoriales"],
-                ["0 €", "APIs de pago"],
-              ].map(([valor, texto]) => (
-                <div key={texto} className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
-                  <p className="text-2xl font-black">{valor}</p>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/75">{texto}</p>
+                ["01", "Elige centro"],
+                ["02", "Valida código"],
+                ["03", "Adapta el aula"],
+              ].map(([n, t]) => (
+                <div key={n} className="rounded-2xl bg-white/10 px-4 py-4 ring-1 ring-white/15">
+                  <p className="text-2xl font-black text-amber-200">{n}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-white/80">{t}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div>
-            <div className="mb-4 flex items-center gap-3">
-              <span className="lexi-number">01</span>
+          <div className="mt-6 rounded-[2rem] border p-5 sm:p-6" style={{ borderColor: "var(--border-subtle)", background: "color-mix(in srgb, var(--bg-surface) 92%, white)" }}>
+            <div className="mb-5 flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-xl font-black sm:text-2xl">Elige tu institución</h2>
-                <p className="text-sm opacity-75">Pulsa una tarjeta o usa el selector accesible del formulario.</p>
+                <p className="lexi-kicker">Instituciones</p>
+                <h2 className="mt-2 text-2xl font-black">Elige tu centro</h2>
               </div>
+              <p className="text-xs font-semibold opacity-65">{centros.length} disponibles</p>
             </div>
 
             <div
@@ -192,34 +202,28 @@ export function LoginClient({ centros, modoDemo = false }: LoginClientProps) {
           </div>
         </section>
 
-        <section className="lg:col-span-5" aria-labelledby="login-card-title">
+        <section className="xl:col-span-5 xl:sticky xl:top-28" aria-labelledby="login-card-title">
           <div className="lexi-glass rounded-[2rem] p-6 lg:p-8" data-focus-block="true" data-focus-target="true">
             <div className="mb-6 flex flex-wrap gap-2" aria-label="Progreso del acceso">
               {PASOS.map((paso, indice) => (
                 <span key={paso} className={`lexi-step ${indice === 0 ? "lexi-step-active" : ""}`}>
                   <span aria-hidden="true">{indice + 1}</span>
-                  <span className="hidden sm:inline">{paso}</span>
+                  <span>{paso}</span>
                 </span>
               ))}
             </div>
 
-            <div className="mb-6 flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-900 text-white">
-                <IconBridge className="h-6 w-6" />
-              </span>
-              <div>
-                <p className="lexi-kicker">Paso único</p>
-                <h2 id="login-card-title" className="text-2xl font-black">Entrar al aula</h2>
-              </div>
-            </div>
+            <p className="lexi-kicker">Acceso seguro</p>
+            <h2 id="login-card-title" className="mt-2 text-3xl font-black tracking-tight">Valida tu institución</h2>
+            <p className="mt-2 text-sm opacity-70">El código se comprueba en servidor contra MariaDB.</p>
 
-            <button type="button" aria-label="Escuchar las instrucciones de acceso en voz alta" onClick={escucharInstrucciones} className="lexi-btn-secondary mb-6 w-full text-xs">
+            <button type="button" aria-label="Escuchar las instrucciones de acceso en voz alta" onClick={escucharInstrucciones} className="lexi-btn-secondary mt-5 w-full text-xs">
               <IconVolume className="h-4 w-4" />
               Escuchar instrucciones
             </button>
             <audio ref={audioRef} aria-label="Instrucciones de acceso en audio" preload="none" />
 
-            <form onSubmit={(evento) => void entrar(evento)} className="space-y-5">
+            <form onSubmit={(evento) => void entrar(evento)} className="mt-6 space-y-5">
               <div>
                 <label htmlFor="login-centro" className="lexi-label">Institución educativa</label>
                 <div className="lexi-select-wrap">
@@ -287,7 +291,8 @@ export function LoginClient({ centros, modoDemo = false }: LoginClientProps) {
                         setSeleccion((actual) => limpiarDemoLogin(actual));
                         setError("");
                       }}
-                      className="text-xs font-black text-orange-800 underline underline-offset-2"
+                      className="text-xs font-black underline underline-offset-2"
+                      style={{ color: "#0f766e" }}
                     >
                       Borrar demo
                     </button>

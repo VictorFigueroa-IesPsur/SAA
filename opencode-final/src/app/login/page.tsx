@@ -8,7 +8,7 @@ import type { Centro } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  const centrosDb = await safely<Centro[]>(getCentros, []);
+  const centrosDb = await safely<Centro[]>(getCentros, [], "cargar centros en login");
   const centros = centrosDb.length > 0 ? centrosDb : CENTROS_DEMO;
 
   return (

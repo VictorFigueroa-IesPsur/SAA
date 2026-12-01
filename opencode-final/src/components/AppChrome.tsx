@@ -17,16 +17,26 @@ export function AppChrome({ centro, usuarios, mostrarPasaporte = true, children 
   return (
     <>
       <AppNavbar centroNombre={centro?.nombre ?? null} />
-      <main id="contenido-principal">{children}</main>
+      <main id="contenido-principal" className="pb-4">{children}</main>
       {mostrarPasaporte && usuarios.length > 0 && (
-        <section className="mx-auto mt-12 max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <section className="mx-auto mt-12 max-w-[1500px] px-4 sm:px-6 lg:px-8">
           <AccessibilityPassport usuarios={usuarios} />
         </section>
       )}
-      <footer className="mt-14 border-t" style={{ borderColor: "var(--border-subtle)", background: "var(--bg-surface)" }}>
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs sm:px-6 lg:px-8">
-          <p className="font-black">LexiBridge · Un puente entre todas las formas de aprender</p>
-          <p className="max-w-xl opacity-75">
+      <footer className="mt-16 px-4 pb-8 sm:px-6 lg:px-8">
+        <div
+          className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5 rounded-[2rem] border px-6 py-6"
+          style={{ borderColor: "var(--border-subtle)", background: "color-mix(in srgb, var(--bg-surface) 92%, var(--bg-surface-alt))" }}
+        >
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/lexibridge-logo.png" alt="Logotipo de LexiBridge" className="h-10 w-10 rounded-xl object-cover" />
+            <div>
+              <p className="text-sm font-black">LexiBridge</p>
+              <p className="text-xs opacity-70">Un puente entre todas las formas de aprender</p>
+            </div>
+          </div>
+          <p className="max-w-xl text-xs opacity-75">
             100 % gratuita: voz nativa, algoritmos locales y MariaDB. Sin APIs de pago.
           </p>
         </div>

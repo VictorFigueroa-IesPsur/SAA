@@ -59,10 +59,10 @@ export function BibliotecaClient({ centroId, signos }: BibliotecaClientProps) {
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <header className="mb-8">
-        <span className="lexi-kicker">Biblioteca y diccionario del centro</span>
-        <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Todo el conocimiento adaptado, a un clic</h1>
-        <p className="mt-3 max-w-2xl text-sm opacity-75">Carga materiales, escucha su versión accesible y amplía el diccionario LSE de tu institución.</p>
+      <header className="lexi-page-header">
+        <p className="lexi-kicker">Biblioteca y diccionario</p>
+        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Tu archivo de aprendizaje adaptado.</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-75 sm:text-base">Carga materiales, escucha su versión accesible y amplía el diccionario LSE de tu institución.</p>
       </header>
       {aviso && (
         <p role="status" aria-live="polite" className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-amber-900">

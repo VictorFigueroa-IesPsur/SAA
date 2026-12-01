@@ -148,10 +148,10 @@ export function InclusionMetricsBoard({ centro, usuarios, materiales, sesiones, 
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <header className="mb-8">
-        <span className="lexi-kicker">Panel de impacto inclusivo</span>
-        <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{centro?.nombre ?? "Centro educativo"}</h1>
-        <p className="mt-3 text-sm opacity-75">
+      <header className="lexi-page-header">
+        <p className="lexi-kicker">Panel de impacto inclusivo</p>
+        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">{centro?.nombre ?? "Centro educativo"}</h1>
+        <p className="mt-4 max-w-2xl text-sm opacity-75 sm:text-base">
           Datos reales de MariaDB · {centro?.alumnos_activos ?? 0} alumnos activos · plan {centro?.plan_licencia ?? "—"}
         </p>
       </header>

@@ -34,7 +34,9 @@ export async function POST(request: NextRequest) {
       maxAge: 60 * 60 * 8,
     });
     return respuesta;
-  } catch {
-    return errorResponse("No se pudo validar el acceso contra MariaDB", 500);
+  } catch (error) {
+    const detalle = error instanceof Error ? error.message : String(error);
+    console.error(`[lexibridge] Fallo validando acceso contra MariaDB: ${detalle}`);
+    return errorResponse("No se pudo conectar con MariaDB. Revisa las variables DB_* en Vercel.", 503);
   }
 }

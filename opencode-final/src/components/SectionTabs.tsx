@@ -50,11 +50,11 @@ export function SectionTabs({ tabs, ariaLabel, idBase = "seccion" }: SectionTabs
         aria-label={ariaLabel}
         className="lexi-tabbar"
         onKeyDown={(evento) => {
-          if (evento.key === "ArrowRight") {
+          if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
             evento.preventDefault();
             mover(1);
           }
-          if (evento.key === "ArrowLeft") {
+          if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
             evento.preventDefault();
             mover(-1);
           }
@@ -90,9 +90,12 @@ export function SectionTabs({ tabs, ariaLabel, idBase = "seccion" }: SectionTabs
               className={`lexi-tab ${seleccionada ? "lexi-tab-active" : ""}`}
             >
               <span className="lexi-tab-icon"><Icono className="h-5 w-5" /></span>
-              <span className="min-w-0 text-left">
+              <span className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-sm font-black">{tab.etiqueta}</span>
-                <span className="lexi-tab-desc block truncate text-[11px]">{tab.descripcion}</span>
+                <span className="lexi-tab-desc block truncate">{tab.descripcion}</span>
+              </span>
+              <span aria-hidden="true" className="hidden text-[11px] font-black opacity-35 lg:block">
+                {String(indice + 1).padStart(2, "0")}
               </span>
             </button>
           );

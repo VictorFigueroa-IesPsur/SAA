@@ -120,15 +120,15 @@ export function AdaptationStudio({
   };
 
   return (
-    <section id="estudio" className="mx-auto mt-10 max-w-[1400px] px-4 sm:px-6 lg:px-8" aria-labelledby="estudio-title">
+    <section id="estudio" aria-labelledby="estudio-title" className="w-full">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-700">Estudio de adaptación multimodal</p>
-          <h2 id="estudio-title" className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+          <p className="lexi-kicker">Estudio de adaptación multimodal</p>
+          <h2 id="estudio-title" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
             De un apunte a cuatro experiencias accesibles
           </h2>
         </div>
-        <p className="max-w-md text-sm text-slate-600">
+        <p className="max-w-md text-sm opacity-70">
           El motor local genera voz, subtítulos, Lectura Fácil y glosas LSE. Todo se guarda en tu centro.
         </p>
       </div>
@@ -257,7 +257,8 @@ export function AdaptationStudio({
           <div
             role="tablist"
             aria-label="Modos de adaptación multimodal"
-            className="flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 p-2"
+            className="flex flex-wrap gap-2 border-b p-3"
+            style={{ borderColor: "var(--border-subtle)", background: "var(--bg-surface-alt)" }}
             onKeyDown={(event) => {
               if (event.key === "ArrowRight") {
                 event.preventDefault();
@@ -282,11 +283,12 @@ export function AdaptationStudio({
                   aria-controls={`panel-${tab.id}`}
                   tabIndex={seleccionada ? 0 : -1}
                   onClick={() => setTabActiva(tab.id)}
-                  className={`lexi-btn flex-1 px-3 py-2.5 text-xs sm:text-sm ${
+                  className="lexi-btn flex-1 px-3 py-2.5 text-xs sm:text-sm"
+                  style={
                     seleccionada
-                      ? "bg-white text-indigo-900 shadow-sm ring-1 ring-slate-200"
-                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
-                  }`}
+                      ? { background: "var(--bg-surface)", color: "var(--brand-teal)", border: "1px solid var(--border-subtle)", boxShadow: "0 8px 20px -16px rgba(15,118,110,0.6)" }
+                      : { color: "var(--text-secondary)", border: "1px solid transparent" }
+                  }
                 >
                   <tab.Icono className="h-4 w-4" />
                   <span className="text-left">

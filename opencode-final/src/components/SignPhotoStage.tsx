@@ -260,11 +260,11 @@ export function SignPhotoStage({ signos, centroId }: SignPhotoStageProps) {
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <header className="lexi-page-header flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="lexi-kicker">Visor fotográfico cinematográfico</span>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">LexiBridge Sign · glosa a glosa</h1>
-          <p className="mt-3 max-w-2xl text-sm opacity-75">Fotogramas reales por signo, dactilología automática y audio sincronizado. Usa ← → para recorrer la frase.</p>
+          <p className="lexi-kicker">Visor fotográfico LSE</p>
+          <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Glosa a glosa, con manos reales.</h1>
+          <p className="mt-4 max-w-2xl text-sm opacity-75 sm:text-base">Fotogramas reales por signo, dactilología automática y audio sincronizado. Usa ← → para recorrer la frase.</p>
         </div>
         <span className="lexi-chip bg-violet-100 text-violet-900"><IconHands className="h-4 w-4" /> LSE · {signos.length} signos</span>
       </header>

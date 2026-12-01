@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { IconBridge, IconReset } from "@/components/Icons";
+import { IconReset } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
 
 interface AppNavbarProps {
@@ -31,13 +31,27 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b backdrop-blur-md" style={{ borderColor: "var(--border-subtle)", background: "color-mix(in srgb, var(--bg-surface) 92%, transparent)" }}>
-      <nav className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8" aria-label="Navegación principal">
-        <Link href="/" className="flex items-center gap-2.5 text-indigo-900" aria-label="LexiBridge, ir al inicio">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-900 text-white">
-            <IconBridge className="h-5 w-5" />
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:px-8">
+      <nav
+        className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 rounded-[1.75rem] border px-3 py-2.5 backdrop-blur-md sm:px-4"
+        style={{
+          borderColor: "color-mix(in srgb, var(--border-subtle) 80%, white)",
+          background: "color-mix(in srgb, var(--bg-surface) 88%, transparent)",
+          boxShadow: "0 18px 45px -32px rgba(24,34,48,0.45)",
+        }}
+        aria-label="Navegación principal"
+      >
+        <Link href="/" className="group flex items-center gap-3 rounded-2xl px-1 py-1" aria-label="LexiBridge, ir al inicio">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/lexibridge-logo.png"
+            alt="Logotipo de LexiBridge"
+            className="h-11 w-11 rounded-2xl object-cover ring-1 ring-teal-900/10"
+          />
+          <span className="hidden sm:block">
+            <span className="block text-sm font-black tracking-tight text-slate-900">LexiBridge</span>
+            <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-teal-700">Aula sensorial</span>
           </span>
-          <span className="text-sm font-black tracking-tight">LexiBridge</span>
         </Link>
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -48,9 +62,12 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
                 key={enlace.href}
                 href={enlace.href}
                 aria-current={activo ? "page" : undefined}
-                className={`flex min-h-12 items-center rounded-2xl px-3 text-xs font-bold transition sm:text-sm ${
-                  activo ? "bg-orange-100 text-orange-900" : "hover:bg-slate-100"
-                }`}
+                className="flex min-h-12 items-center rounded-2xl px-3 text-xs font-bold transition sm:px-4 sm:text-sm"
+                style={
+                  activo
+                    ? { background: "var(--brand-ink)", color: "#fff" }
+                    : { color: "var(--text-secondary)" }
+                }
               >
                 {enlace.etiqueta}
               </Link>
@@ -59,17 +76,26 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
         </div>
 
         {centroNombre ? (
-          <div className="flex items-center gap-2">
-            <span className="hidden max-w-[15rem] truncate rounded-full bg-teal-50 px-3 py-2 text-xs font-bold text-teal-900 md:inline-block" title={centroNombre}>
+          <div className="flex w-full items-center gap-2 border-t pt-2 sm:w-auto sm:border-t-0 sm:pt-0" style={{ borderColor: "var(--border-subtle)" }}>
+            <span
+              className="hidden max-w-[14rem] truncate rounded-full px-3 py-2 text-xs font-bold lg:inline-block"
+              style={{ background: "#ecfdf5", color: "#115e59" }}
+              title={centroNombre}
+            >
               {centroNombre}
             </span>
-            <button type="button" aria-label="Cerrar sesión institucional" onClick={() => void cerrarSesion()} className="lexi-btn-secondary px-3 text-xs">
+            <button
+              type="button"
+              aria-label="Cerrar sesión institucional"
+              onClick={() => void cerrarSesion()}
+              className="lexi-btn-secondary w-full px-3 text-xs sm:w-auto"
+            >
               <IconReset className="h-4 w-4" />
-              Cerrar sesión
+              Salir
             </button>
           </div>
         ) : (
-          <Link href="/login" className="lexi-btn-primary px-3 text-xs">
+          <Link href="/login" className="lexi-btn-primary w-full px-4 text-xs sm:w-auto">
             Acceso centro
           </Link>
         )}

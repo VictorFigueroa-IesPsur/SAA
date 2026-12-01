@@ -152,10 +152,10 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <header className="mb-8">
-        <span className="lexi-kicker">Estudio de adaptación multimodal</span>
-        <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">De un apunte a cuatro experiencias accesibles</h1>
-        <p className="mt-3 max-w-2xl text-sm opacity-75">
+      <header className="lexi-page-header">
+        <p className="lexi-kicker">Estudio de adaptación</p>
+        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Un apunte. Cuatro formas de entenderlo.</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-75 sm:text-base">
           Voz online MP3, transcripción e ideas clave con pasos espaciados. El modo cognitivo simplifica el contenido, no solo lo hace más visible.
         </p>
       </header>
