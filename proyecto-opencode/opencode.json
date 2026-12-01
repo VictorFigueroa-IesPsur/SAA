@@ -22,7 +22,6 @@
     "playwright": {
       "type": "local",
       "command": [
-        "corepack",
         "npx",
         "-y",
         "@playwright/mcp@latest"

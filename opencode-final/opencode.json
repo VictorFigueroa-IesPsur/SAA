@@ -1,0 +1,58 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "google/gemini-2.5-flash",
+  "small_model": "groq/llama-3.3-70b-versatile",
+  "provider": {
+    "google": {
+      "npm": "@ai-sdk/google",
+      "name": "Google AI Studio (Gratuito)",
+      "options": {
+        "apiKey": "{env:GEMINI_API_KEY}"
+      },
+      "models": {
+        "gemini-2.5-flash": {
+          "name": "Gemini 2.5 Flash (Diseño UI/UX y Arquitectura)"
+        }
+      }
+    },
+    "groq": {
+      "npm": "@ai-sdk/groq",
+      "name": "Groq LPU (Gratuito)",
+      "options": {
+        "apiKey": "{env:GROQ_API_KEY}"
+      },
+      "models": {
+        "llama-3.3-70b-versatile": {
+          "name": "Llama 3.3 70B Versatile (Iteración rápida y SQL)"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp"],
+      "enabled": true
+    },
+    "sequential-thinking": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "enabled": true
+    },
+    "mariadb-lexibridge": {
+      "type": "local",
+      "command": ["bash", "-c", "set -a; [ -f .env ] && source .env; set +a; MYSQL_HOST=\"$DB_HOST\" MYSQL_PORT=\"$DB_PORT\" MYSQL_USER=\"$DB_USER\" MYSQL_PASS=\"$DB_PASSWORD\" MYSQL_DB=\"$DB_NAME\" exec npx -y @benborla29/mcp-server-mysql"],
+      "enabled": true,
+      "environment": {
+        "MYSQL_HOST": "{env:DB_HOST}",
+        "MYSQL_PORT": "{env:DB_PORT}",
+        "MYSQL_USER": "{env:DB_USER}",
+        "MYSQL_PASS": "{env:DB_PASSWORD}",
+        "MYSQL_DB": "{env:DB_NAME}",
+        "ALLOW_INSERT_OPERATION": "true",
+        "ALLOW_UPDATE_OPERATION": "true",
+        "ALLOW_DDL_OPERATION": "true"
+      }
+    }
+  }
+}

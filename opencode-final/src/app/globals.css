@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --lexi-font-scale: 1;
+  color-scheme: light;
+}
+
+html {
+  font-size: calc(16px * var(--lexi-font-scale, 1));
+}
+
+body {
+  text-rendering: optimizeLegibility;
+}
+
+.lexi-card {
+  @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
+}
+
+.lexi-label {
+  @apply mb-1.5 block text-sm font-semibold text-slate-700;
+}
+
+.lexi-input {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30;
+}
+
+.lexi-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-4 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.lexi-btn-primary {
+  @apply lexi-btn bg-indigo-800 text-white hover:bg-indigo-900 focus-visible:outline-teal-500;
+}
+
+.lexi-btn-secondary {
+  @apply lexi-btn border border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-800 focus-visible:outline-teal-500;
+}
+
+.lexi-btn-ghost {
+  @apply lexi-btn text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-teal-500;
+}
+
+.lexi-chip {
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold;
+}
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 3px;
+  border-radius: 0.6rem;
+}
+
+html[data-contrast="high"] {
+  color-scheme: dark;
+}
+
+html[data-contrast="high"] body {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+html[data-contrast="high"] .lexi-card,
+html[data-contrast="high"] .lexi-panel,
+html[data-contrast="high"] .lexi-input,
+html[data-contrast="high"] select {
+  background: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+}
+
+html[data-contrast="high"] h1,
+html[data-contrast="high"] h2,
+html[data-contrast="high"] h3,
+html[data-contrast="high"] h4,
+html[data-contrast="high"] p,
+html[data-contrast="high"] span,
+html[data-contrast="high"] li,
+html[data-contrast="high"] label,
+html[data-contrast="high"] td,
+html[data-contrast="high"] th {
+  color: #fff !important;
+}
+
+html[data-contrast="high"] .lexi-btn-secondary,
+html[data-contrast="high"] .lexi-btn-ghost {
+  background: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+}
+
+html[data-contrast="high"] .lexi-chip {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #fff;
+}
+
+html[data-contrast="high"] :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #ffff00;
+}
+
+html[data-contrast="high"] .lexi-focus-ring {
+  border: 2px solid #fff !important;
+}
+
+html[data-dyslexic="true"] body {
+  font-family: "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif !important;
+  letter-spacing: 0.045em;
+  word-spacing: 0.12em;
+  line-height: 1.85;
+}
+
+html[data-dyslexic="true"] p,
+html[data-dyslexic="true"] li,
+html[data-dyslexic="true"] .lexi-reading {
+  max-width: 78ch;
+}
+
+html[data-focus-mode="true"] [data-focus-block]:not([data-active-block="true"]) {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+html[data-focus-mode="true"] [data-active-block="true"] {
+  outline: 3px solid #0d9488;
+  outline-offset: 6px;
+  border-radius: 1rem;
+  opacity: 1;
+}
+
+.lexi-camera-guide::before,
+.lexi-camera-guide::after {
+  content: "";
+  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  border-color: #2dd4bf;
+  pointer-events: none;
+}
+
+.lexi-camera-guide::before {
+  top: 0.75rem;
+  left: 0.75rem;
+  border-top: 4px solid;
+  border-left: 4px solid;
+  border-top-left-radius: 0.75rem;
+}
+
+.lexi-camera-guide::after {
+  bottom: 0.75rem;
+  right: 0.75rem;
+  border-bottom: 4px solid;
+  border-right: 4px solid;
+  border-bottom-right-radius: 0.75rem;
+}
+
+@keyframes lexi-sign-move {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) rotate(14deg);
+  }
+}
+
+.lexi-sign-active {
+  animation: lexi-sign-move 900ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

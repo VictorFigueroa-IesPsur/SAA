@@ -1,0 +1,349 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+import {
+  IconAlert,
+  IconBrain,
+  IconCheck,
+  IconEar,
+  IconEye,
+  IconHands,
+  IconSave,
+} from "@/components/Icons";
+import { AuditoryPanel } from "@/components/panels/AuditoryPanel";
+import { CognitivePanel } from "@/components/panels/CognitivePanel";
+import { SignPanel } from "@/components/panels/SignPanel";
+import { VisualPanel } from "@/components/panels/VisualPanel";
+import { saveMaterial } from "@/lib/api";
+import { EXAMPLE_DRAFTS, simplifyText, textToGlosses } from "@/lib/lexi";
+import type { AdaptacionDraft, Material, Signo, Usuario } from "@/lib/types";
+
+type TabId = "visual" | "auditivo" | "cognitivo" | "signos";
+
+interface AdaptationStudioProps {
+  centroId: number;
+  usuarios: Usuario[];
+  autorId: number;
+  onAutorChange: (id: number) => void;
+  draft: AdaptacionDraft;
+  onDraftChange: (draft: AdaptacionDraft) => void;
+  signos: Signo[];
+  transcripcion: string;
+  onTranscripcionChange: (valor: string) => void;
+  onGuardado: (material: Material) => void;
+  onRegistrarSesion: (modulo: "visual" | "auditivo" | "cognitivo" | "signos_a_voz" | "voz_a_signos", motor: string) => void;
+}
+
+const TABS: Array<{ id: TabId; etiqueta: string; Icono: typeof IconEye; descripcion: string }> = [
+  { id: "visual", etiqueta: "Visual", Icono: IconEye, descripcion: "Voz y descripción" },
+  { id: "auditivo", etiqueta: "Auditivo", Icono: IconEar, descripcion: "Subtítulos y resumen" },
+  { id: "cognitivo", etiqueta: "Cognitivo", Icono: IconBrain, descripcion: "Lectura Fácil" },
+  { id: "signos", etiqueta: "LexiBridge Sign", Icono: IconHands, descripcion: "LSE bidireccional" },
+];
+
+export function AdaptationStudio({
+  centroId,
+  usuarios,
+  autorId,
+  onAutorChange,
+  draft,
+  onDraftChange,
+  signos,
+  transcripcion,
+  onTranscripcionChange,
+  onGuardado,
+  onRegistrarSesion,
+}: AdaptationStudioProps) {
+  const [tabActiva, setTabActiva] = useState<TabId>("visual");
+  const [guardando, setGuardando] = useState(false);
+  const [mensaje, setMensaje] = useState("");
+
+  const simplificacion = useMemo(() => simplifyText(draft.contenido), [draft.contenido]);
+  const glosas = useMemo(
+    () =>
+      textToGlosses(`${draft.titulo}. ${draft.contenido}`, signos)
+        .map((item) => item.glosa)
+        .filter((glosa, index, lista) => lista.indexOf(glosa) === index),
+    [draft.titulo, draft.contenido, signos],
+  );
+
+  const autores = usuarios.filter(
+    (usuario) => usuario.centro_id === centroId && usuario.rol !== "estudiante",
+  );
+
+  const cambiarCampo = (campo: keyof AdaptacionDraft, valor: string) => {
+    onDraftChange({ ...draft, [campo]: valor });
+  };
+
+  const guardar = async () => {
+    if (!draft.titulo.trim() || !draft.contenido.trim() || !draft.asignatura.trim()) {
+      setMensaje("Completa asignatura, título y texto académico antes de guardar.");
+      return;
+    }
+    if (autorId <= 0) {
+      setMensaje("Selecciona un docente autor del material.");
+      return;
+    }
+
+    setGuardando(true);
+    setMensaje("Guardando adaptación y registrando métrica en MariaDB…");
+    const inicio = performance.now();
+    try {
+      const resultado = await saveMaterial({
+        centroId,
+        autorId,
+        asignatura: draft.asignatura,
+        titulo: draft.titulo,
+        contenido: draft.contenido,
+        versionLecturaFacil: simplificacion.texto,
+        pasosCognitivos: simplificacion.pasos,
+        descripcionVisualAudio: draft.descripcionGrafica,
+        transcripcionClase: transcripcion || `[00:00] ${draft.titulo}. ${draft.contenido.slice(0, 220)}`,
+        glosasLse: glosas,
+        latenciaMs: Math.max(1, Math.round(performance.now() - inicio)),
+        tiempoAhorradoSeg: 360,
+      });
+      setMensaje(`Adaptación guardada correctamente (ID ${resultado.material.id}).`);
+      onGuardado(resultado.material);
+    } catch (error) {
+      setMensaje(error instanceof Error ? error.message : "No se pudo guardar la adaptación.");
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const moverTab = (direccion: number) => {
+    const indice = TABS.findIndex((tab) => tab.id === tabActiva);
+    const siguiente = (indice + direccion + TABS.length) % TABS.length;
+    setTabActiva(TABS[siguiente].id);
+  };
+
+  return (
+    <section id="estudio" className="mx-auto mt-10 max-w-[1400px] px-4 sm:px-6 lg:px-8" aria-labelledby="estudio-title">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-teal-700">Estudio de adaptación multimodal</p>
+          <h2 id="estudio-title" className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+            De un apunte a cuatro experiencias accesibles
+          </h2>
+        </div>
+        <p className="max-w-md text-sm text-slate-600">
+          El motor local genera voz, subtítulos, Lectura Fácil y glosas LSE. Todo se guarda en tu centro.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lexi-card p-5 lg:col-span-4 lg:p-6" data-focus-block="true">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-extrabold text-slate-900">Entrada docente</h3>
+              <p className="text-xs text-slate-500">Contenido original de la clase</p>
+            </div>
+            <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-lg bg-indigo-50 text-indigo-700">✎</span>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="studio-asignatura" className="lexi-label">Asignatura</label>
+              <input
+                id="studio-asignatura"
+                value={draft.asignatura}
+                maxLength={100}
+                onChange={(event) => cambiarCampo("asignatura", event.target.value)}
+                className="lexi-input"
+                placeholder="Ej.: Sistemas Informáticos y Redes"
+              />
+            </div>
+            <div>
+              <label htmlFor="studio-titulo" className="lexi-label">Título del tema</label>
+              <input
+                id="studio-titulo"
+                value={draft.titulo}
+                maxLength={180}
+                onChange={(event) => cambiarCampo("titulo", event.target.value)}
+                className="lexi-input"
+                placeholder="Ej.: Redes segmentadas con VLAN"
+              />
+            </div>
+            <div>
+              <label htmlFor="studio-contenido" className="lexi-label">Texto académico original</label>
+              <textarea
+                id="studio-contenido"
+                value={draft.contenido}
+                maxLength={20000}
+                rows={7}
+                onChange={(event) => cambiarCampo("contenido", event.target.value)}
+                className="lexi-input resize-y"
+                placeholder="Pega aquí el texto del tema o apunte…"
+              />
+            </div>
+            <div>
+              <label htmlFor="studio-descripcion" className="lexi-label">Descripción del recurso gráfico</label>
+              <textarea
+                id="studio-descripcion"
+                value={draft.descripcionGrafica}
+                maxLength={5000}
+                rows={3}
+                onChange={(event) => cambiarCampo("descripcionGrafica", event.target.value)}
+                className="lexi-input resize-y"
+                placeholder="Explica qué muestra la imagen o diagrama…"
+              />
+            </div>
+            <div>
+              <label htmlFor="studio-autor" className="lexi-label">Docente autor</label>
+              <select
+                id="studio-autor"
+                value={autorId}
+                onChange={(event) => onAutorChange(Number(event.target.value))}
+                className="lexi-input"
+              >
+                <option value={0}>Selecciona un docente</option>
+                {autores.map((usuario) => (
+                  <option key={usuario.id} value={usuario.id}>
+                    {usuario.nombre_completo}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <p className="lexi-label">Carga rápida de ejemplos reales</p>
+              <div className="flex flex-wrap gap-2">
+                {EXAMPLE_DRAFTS.map((ejemplo) => (
+                  <button
+                    key={ejemplo.etiqueta}
+                    type="button"
+                    aria-label={`Cargar ejemplo ${ejemplo.etiqueta}`}
+                    onClick={() => {
+                      onDraftChange(ejemplo.draft);
+                      setMensaje(`Ejemplo «${ejemplo.etiqueta}» cargado en el estudio.`);
+                    }}
+                    className="lexi-btn-secondary px-3 py-1.5 text-xs"
+                  >
+                    {ejemplo.etiqueta}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Guardar adaptación en MariaDB"
+              onClick={guardar}
+              disabled={guardando}
+              className="lexi-btn-primary w-full py-3"
+            >
+              <IconSave className="h-5 w-5" />
+              {guardando ? "Guardando…" : "Guardar Adaptación en MariaDB"}
+            </button>
+            <p
+              role="status"
+              aria-live="polite"
+              className={`rounded-lg p-3 text-xs font-semibold ${
+                mensaje.includes("correctamente") || mensaje.includes("cargado")
+                  ? "bg-emerald-50 text-emerald-800"
+                  : mensaje.includes("No se pudo") || mensaje.includes("Completa") || mensaje.includes("Selecciona")
+                    ? "bg-amber-50 text-amber-800"
+                    : "bg-slate-50 text-slate-600"
+              }`}
+            >
+              {mensaje || "El guardado crea el material y una sesión de accesibilidad en una transacción."}
+            </p>
+          </div>
+        </div>
+
+        <div className="lexi-card overflow-hidden lg:col-span-8" data-focus-block="true">
+          <div
+            role="tablist"
+            aria-label="Modos de adaptación multimodal"
+            className="flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 p-2"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                moverTab(1);
+              }
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                moverTab(-1);
+              }
+            }}
+          >
+            {TABS.map((tab) => {
+              const seleccionada = tab.id === tabActiva;
+              return (
+                <button
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-label={`Pestaña ${tab.etiqueta}: ${tab.descripcion}`}
+                  aria-selected={seleccionada}
+                  aria-controls={`panel-${tab.id}`}
+                  tabIndex={seleccionada ? 0 : -1}
+                  onClick={() => setTabActiva(tab.id)}
+                  className={`lexi-btn flex-1 px-3 py-2.5 text-xs sm:text-sm ${
+                    seleccionada
+                      ? "bg-white text-indigo-900 shadow-sm ring-1 ring-slate-200"
+                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                  }`}
+                >
+                  <tab.Icono className="h-4 w-4" />
+                  <span className="text-left">
+                    <span className="block font-bold">{tab.etiqueta}</span>
+                    <span className="hidden text-[10px] font-medium opacity-70 xl:block">{tab.descripcion}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="p-5 lg:p-6" role="tabpanel" id={`panel-${tabActiva}`} aria-labelledby={`tab-${tabActiva}`} tabIndex={0}>
+            {tabActiva === "visual" && (
+              <VisualPanel
+                texto={draft.contenido}
+                descripcion={draft.descripcionGrafica}
+                onDescripcionChange={(valor) => cambiarCampo("descripcionGrafica", valor)}
+                onRegistrar={() => onRegistrarSesion("visual", "web-speech-tts")}
+              />
+            )}
+            {tabActiva === "auditivo" && (
+              <AuditoryPanel
+                transcripcion={transcripcion}
+                onTranscripcionChange={onTranscripcionChange}
+                onRegistrar={(motor) => onRegistrarSesion("auditivo", motor)}
+              />
+            )}
+            {tabActiva === "cognitivo" && (
+              <CognitivePanel
+                resultado={simplificacion}
+                onRegistrar={() => onRegistrarSesion("cognitivo", "motor-lectura-facil")}
+              />
+            )}
+            {tabActiva === "signos" && (
+              <SignPanel
+                signos={signos}
+                textoBase={draft.contenido || draft.titulo}
+                onRegistrar={(modulo, motor) => onRegistrarSesion(modulo, motor)}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {glosas.length > 0 && (
+        <p className="mt-4 flex items-center gap-2 text-xs text-slate-600" role="status" aria-live="polite">
+          <IconCheck className="h-4 w-4 text-emerald-600" />
+          {glosas.length} glosas LSE listas para guardar: {glosas.slice(0, 6).join(" · ")}
+          {glosas.length > 6 ? " …" : ""}
+        </p>
+      )}
+      {!draft.contenido && (
+        <p className="mt-4 flex items-center gap-2 text-xs text-amber-700">
+          <IconAlert className="h-4 w-4" />
+          Carga un ejemplo o escribe texto para activar los cuatro modos de adaptación.
+        </p>
+      )}
+    </section>
+  );
+}
