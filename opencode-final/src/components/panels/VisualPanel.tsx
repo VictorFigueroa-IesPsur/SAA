@@ -52,7 +52,7 @@ export function VisualPanel({ texto, descripcion, onDescripcionChange, onRegistr
             <p className="text-xs opacity-70">Voz online MP3 y descripción accesible de recursos</p>
           </div>
         </div>
-        <span className="lexi-chip bg-amber-50 text-amber-800">Audio MP3 · TTS</span>
+        <span className="lexi-chip bg-amber-50 text-amber-800">Voz local con respaldo</span>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-2">
