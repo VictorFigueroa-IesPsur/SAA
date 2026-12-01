@@ -18,6 +18,7 @@ export interface Centro {
   plan_licencia: PlanLicencia;
   alumnos_activos: number;
   fecha_alta: string;
+  codigo_acceso: string;
 }
 
 export interface Usuario {
@@ -56,6 +57,7 @@ export interface Signo {
   ubicacion_espacial: string;
   movimiento: string;
   expresion_facial: string;
+  url_foto: string;
 }
 
 export interface Sesion {
@@ -119,4 +121,24 @@ export interface ResultadoSimplificacion {
   glosario: TerminoGlosario[];
   palabrasOriginales: number;
   palabrasSimplificadas: number;
+}
+
+export type PerfilSensorial = "calma" | "alto-contraste" | "dislexia-focus" | "alerta-visual";
+export type ModuloPrioritario = "visual" | "auditivo" | "cognitivo" | "signos" | "multimodal";
+export type PulsoVisual = "none" | "success" | "voice" | "sign" | "error";
+
+export interface EstadoSensorial {
+  perfil: PerfilSensorial;
+  escalaFuente: number;
+  guiaLectura: boolean;
+  reglaLectura: boolean;
+  moduloPrioritario: ModuloPrioritario;
+  pulso: PulsoVisual;
+}
+
+export interface PasaporteAlumno {
+  usuario: Usuario;
+  perfil: PerfilSensorial;
+  escalaFuente: number;
+  modulo: ModuloPrioritario;
 }

@@ -21,7 +21,8 @@ CREATE TABLE centros_educativos (
   ciudad VARCHAR(100) NOT NULL,
   plan_licencia ENUM('Starter_Aula', 'Campus_Pro', 'Enterprise_Red') NOT NULL DEFAULT 'Campus_Pro',
   alumnos_activos INT NOT NULL DEFAULT 0,
-  fecha_alta DATE NOT NULL
+  fecha_alta DATE NOT NULL,
+  codigo_acceso VARCHAR(40) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB;
 
 -- Docentes, administradores y alumnado
@@ -65,7 +66,8 @@ CREATE TABLE diccionario_signos (
   configuracion_manual VARCHAR(120) NOT NULL,
   ubicacion_espacial VARCHAR(120) NOT NULL,
   movimiento VARCHAR(150) NOT NULL,
-  expresion_facial VARCHAR(100) NOT NULL
+  expresion_facial VARCHAR(100) NOT NULL,
+  url_foto VARCHAR(500) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB;
 
 -- Registro de sesiones y métricas de impacto inclusivo B2B
@@ -85,11 +87,11 @@ CREATE TABLE sesiones_accesibilidad (
 ) ENGINE=InnoDB;
 
 -- Datos sintéticos iniciales
-INSERT INTO centros_educativos (nombre, tipo_centro, ciudad, plan_licencia, alumnos_activos, fecha_alta) VALUES
-('IES Ciudad Jardín', 'Formacion_Profesional', 'Sevilla', 'Campus_Pro', 640, '2026-09-01'),
-('Universidad Pablo de Olavide - Escuela Politécnica', 'Universidad', 'Sevilla', 'Enterprise_Red', 1850, '2026-09-10'),
-('Colegio San Francisco de Paula', 'Colegio', 'Sevilla', 'Campus_Pro', 420, '2026-09-15'),
-('IES Nervión', 'Instituto', 'Sevilla', 'Starter_Aula', 310, '2026-10-02');
+INSERT INTO centros_educativos (nombre, tipo_centro, ciudad, plan_licencia, alumnos_activos, fecha_alta, codigo_acceso) VALUES
+('IES Ciudad Jardín', 'Formacion_Profesional', 'Sevilla', 'Campus_Pro', 640, '2026-09-01', 'CIUDAD2026'),
+('Universidad Pablo de Olavide - Escuela Politécnica', 'Universidad', 'Sevilla', 'Enterprise_Red', 1850, '2026-09-10', 'UPO2026'),
+('Colegio San Francisco de Paula', 'Colegio', 'Sevilla', 'Campus_Pro', 420, '2026-09-15', 'SFPAULA2026'),
+('IES Nervión', 'Instituto', 'Sevilla', 'Starter_Aula', 310, '2026-10-02', 'NERVION2026');
 
 INSERT INTO usuarios (centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente) VALUES
 (1, 'Elena Morales Vázquez', 'emorales@iesciudadjardin.edu.es', 'docente', 'ninguno', FALSE, 100),
@@ -135,14 +137,14 @@ INSERT INTO materiales_educativos (
 
 INSERT INTO diccionario_signos (
   centro_id, palabra_clave, glosa_lse, categoria,
-  configuracion_manual, ubicacion_espacial, movimiento, expresion_facial
+  configuracion_manual, ubicacion_espacial, movimiento, expresion_facial, url_foto
 ) VALUES
-(NULL, 'hola', 'HOLA', 'Saludos', 'Mano abierta plana con dedos juntos', 'Lateral derecho de la frente', 'Desplazamiento corto hacia afuera', 'Sonrisa abierta y contacto visual'),
-(NULL, 'gracias', 'GRACIAS', 'Cortesía', 'Mano plana con dedos extendidos', 'Barbilla', 'Movimiento suave hacia adelante y abajo', 'Expresión amable y asentimiento leve'),
-(NULL, 'aprender', 'APRENDER', 'Educación', 'Mano en pinza abierta cerrándose', 'Frente lateral', 'Aproximación de los dedos hacia la sien', 'Atención e interés'),
-(1, 'red', 'RED-CONEXION', 'Informática', 'Índices y pulgares entrelazados en malla', 'Espacio neutro frente al pecho', 'Desplazamiento horizontal alterno', 'Neutra explicativa'),
-(1, 'seguridad', 'PROTEGER-SEGURIDAD', 'Informática', 'Antebrazos cruzados con puños cerrados', 'Delante del torso', 'Presión firme hacia el centro', 'Firmeza y tranquilidad'),
-(2, 'inteligencia artificial', 'IA-CEREBRO-MAQUINA', 'Tecnología', 'Índice tocando sien seguido de manos en garra', 'Sien derecha y espacio frontal', 'Toque breve y oscilación alterna', 'Concentración');
+(NULL, 'hola', 'HOLA', 'Saludos', 'Mano abierta plana con dedos juntos', 'Lateral derecho de la frente', 'Desplazamiento corto hacia afuera', 'Sonrisa abierta y contacto visual', '/api/sign-photo/1'),
+(NULL, 'gracias', 'GRACIAS', 'Cortesía', 'Mano plana con dedos extendidos', 'Barbilla', 'Movimiento suave hacia adelante y abajo', 'Expresión amable y asentimiento leve', '/api/sign-photo/2'),
+(NULL, 'aprender', 'APRENDER', 'Educación', 'Mano en pinza abierta cerrándose', 'Frente lateral', 'Aproximación de los dedos hacia la sien', 'Atención e interés', '/api/sign-photo/3'),
+(1, 'red', 'RED-CONEXION', 'Informática', 'Índices y pulgares entrelazados en malla', 'Espacio neutro frente al pecho', 'Desplazamiento horizontal alterno', 'Neutra explicativa', '/api/sign-photo/4'),
+(1, 'seguridad', 'PROTEGER-SEGURIDAD', 'Informática', 'Antebrazos cruzados con puños cerrados', 'Delante del torso', 'Presión firme hacia el centro', 'Firmeza y tranquilidad', '/api/sign-photo/5'),
+(2, 'inteligencia artificial', 'IA-CEREBRO-MAQUINA', 'Tecnología', 'Índice tocando sien seguido de manos en garra', 'Sien derecha y espacio frontal', 'Toque breve y oscilación alterna', 'Concentración', '/api/sign-photo/6');
 
 INSERT INTO sesiones_accesibilidad (
   centro_id, usuario_id, material_id, modulo, motor_procesamiento, latencia_ms, tiempo_ahorrado_seg

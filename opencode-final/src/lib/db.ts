@@ -59,6 +59,7 @@ export interface CreateMaterialInput {
 
 export interface CreateSignoInput {
   centroId: number;
+  urlFoto: string;
   palabraClave: string;
   glosaLse: string;
   categoria: string;
@@ -131,6 +132,7 @@ function mapCentro(row: DbRow): Centro {
     plan_licencia: str(row.plan_licencia) as Centro["plan_licencia"],
     alumnos_activos: num(row.alumnos_activos),
     fecha_alta: iso(row.fecha_alta).slice(0, 10),
+    codigo_acceso: str(row.codigo_acceso),
   };
 }
 
@@ -175,6 +177,7 @@ function mapSigno(row: DbRow): Signo {
     ubicacion_espacial: str(row.ubicacion_espacial),
     movimiento: str(row.movimiento),
     expresion_facial: str(row.expresion_facial),
+    url_foto: str(row.url_foto),
   };
 }
 
@@ -194,15 +197,29 @@ function mapSesion(row: DbRow): Sesion {
 
 export async function getCentros(): Promise<Centro[]> {
   const result = await rows<DbRow>(
-    "SELECT id, nombre, tipo_centro, ciudad, plan_licencia, alumnos_activos, fecha_alta FROM lexibridge_db.centros_educativos ORDER BY id",
+    "SELECT id, nombre, tipo_centro, ciudad, plan_licencia, alumnos_activos, fecha_alta, codigo_acceso FROM lexibridge_db.centros_educativos ORDER BY id",
   );
   return result.map(mapCentro);
 }
 
-export async function getUsuarios(): Promise<Usuario[]> {
+export async function getCentroPorId(id: number): Promise<Centro | null> {
   const result = await rows<DbRow>(
-    "SELECT id, centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente FROM lexibridge_db.usuarios ORDER BY id",
+    "SELECT id, nombre, tipo_centro, ciudad, plan_licencia, alumnos_activos, fecha_alta, codigo_acceso FROM lexibridge_db.centros_educativos WHERE id = ?",
+    [id],
   );
+  return result.length > 0 ? mapCentro(result[0]) : null;
+}
+
+export async function getUsuarios(centroId?: number): Promise<Usuario[]> {
+  const result =
+    centroId && centroId > 0
+      ? await rows<DbRow>(
+          "SELECT id, centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente FROM lexibridge_db.usuarios WHERE centro_id = ? ORDER BY id",
+          [centroId],
+        )
+      : await rows<DbRow>(
+          "SELECT id, centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente FROM lexibridge_db.usuarios ORDER BY id",
+        );
   return result.map(mapUsuario);
 }
 
@@ -239,18 +256,18 @@ export async function getSignos(centroId?: number): Promise<Signo[]> {
   const result =
     centroId && centroId > 0
       ? await rows<DbRow>(
-          "SELECT id, centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial FROM lexibridge_db.diccionario_signos WHERE centro_id IS NULL OR centro_id = ? ORDER BY id",
+          "SELECT id, centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial, url_foto FROM lexibridge_db.diccionario_signos WHERE centro_id IS NULL OR centro_id = ? ORDER BY id",
           [centroId],
         )
       : await rows<DbRow>(
-          "SELECT id, centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial FROM lexibridge_db.diccionario_signos ORDER BY id",
+          "SELECT id, centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial, url_foto FROM lexibridge_db.diccionario_signos ORDER BY id",
         );
   return result.map(mapSigno);
 }
 
 export async function getSignoPorId(id: number): Promise<Signo | null> {
   const result = await rows<DbRow>(
-    "SELECT id, centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial FROM lexibridge_db.diccionario_signos WHERE id = ?",
+    "SELECT id, centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial, url_foto FROM lexibridge_db.diccionario_signos WHERE id = ?",
     [id],
   );
   return result.length > 0 ? mapSigno(result[0]) : null;
@@ -362,7 +379,7 @@ export async function deleteMaterial(id: number): Promise<boolean> {
 
 export async function createSigno(input: CreateSignoInput): Promise<Signo | null> {
   const [result] = await pool.execute(
-    "INSERT INTO lexibridge_db.diccionario_signos (centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO lexibridge_db.diccionario_signos (centro_id, palabra_clave, glosa_lse, categoria, configuracion_manual, ubicacion_espacial, movimiento, expresion_facial, url_foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     [
       input.centroId,
       input.palabraClave,
@@ -372,9 +389,12 @@ export async function createSigno(input: CreateSignoInput): Promise<Signo | null
       input.ubicacionEspacial,
       input.movimiento,
       input.expresionFacial,
+      input.urlFoto || "",
     ],
   );
   const id = Number((result as ResultSetHeader).insertId);
+  const urlFoto = input.urlFoto.trim() || `/api/sign-photo/${id}`;
+  await pool.execute("UPDATE lexibridge_db.diccionario_signos SET url_foto = ? WHERE id = ?", [urlFoto, id]);
   return getSignoPorId(id);
 }
 

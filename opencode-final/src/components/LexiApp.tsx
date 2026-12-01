@@ -202,7 +202,7 @@ export function LexiApp({
 
   return (
     <>
-      <AccessibilityToolbar preferencias={preferencias} onChange={setPreferencias} />
+      <AccessibilityToolbar />
       <main id="contenido-principal">
         <B2BHeaderStats
           centros={centros}

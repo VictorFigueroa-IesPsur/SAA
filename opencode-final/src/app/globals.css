@@ -3,7 +3,18 @@
 @tailwind utilities;
 
 :root {
+  --bg-canvas: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #efece6;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --accent-primary: #c2410c;
+  --accent-secondary: #15803d;
+  --border-subtle: #e2ddd5;
   --lexi-font-scale: 1;
+  --lexi-line-height: 1.7;
+  --lexi-letter-spacing: 0.01em;
+  --lexi-word-spacing: 0.04em;
   color-scheme: light;
 }
 
@@ -12,66 +23,150 @@ html {
 }
 
 body {
-  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: var(--lexi-line-height);
+  letter-spacing: var(--lexi-letter-spacing);
+  word-spacing: var(--lexi-word-spacing);
+  text-align: left;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+p,
+li,
+.lexi-reading {
+  text-align: left;
+  max-width: 68ch;
+}
+
+:where(button, select, input, textarea, summary, [role="tab"]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #fef3c7, 0 0 0 6px #f59e0b, 0 0 0 9px rgba(245, 158, 11, 0.35);
+  border-radius: 0.85rem;
+}
+
+button,
+select,
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+[role="tab"] {
+  min-height: 48px;
+}
+
+input[type="range"] {
+  min-height: 0;
 }
 
 .lexi-card {
-  @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
+  @apply rounded-3xl border shadow-[0_8px_30px_rgb(0,0,0,0.04)];
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .lexi-label {
-  @apply mb-1.5 block text-sm font-semibold text-slate-700;
+  @apply mb-1.5 block text-sm font-semibold;
+  color: var(--text-secondary);
 }
 
 .lexi-input {
-  @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30;
+  @apply w-full rounded-2xl border px-3.5 py-2.5 text-sm;
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.lexi-input::placeholder {
+  color: #94a3b8;
+}
+
+.lexi-input:focus {
+  border-color: var(--accent-primary);
+  outline: none;
 }
 
 .lexi-btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-4 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .lexi-btn-primary {
-  @apply lexi-btn bg-indigo-800 text-white hover:bg-indigo-900 focus-visible:outline-teal-500;
+  @apply lexi-btn text-white;
+  background: var(--accent-primary);
+}
+
+.lexi-btn-primary:hover {
+  filter: brightness(0.92);
 }
 
 .lexi-btn-secondary {
-  @apply lexi-btn border border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-800 focus-visible:outline-teal-500;
+  @apply lexi-btn border;
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .lexi-btn-ghost {
-  @apply lexi-btn text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-teal-500;
+  @apply lexi-btn;
+  color: var(--text-secondary);
 }
 
 .lexi-chip {
   @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold;
 }
 
-:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid #0d9488;
-  outline-offset: 3px;
-  border-radius: 0.6rem;
+.lexi-panel {
+  border-radius: 1.5rem;
 }
 
+/* --- Perfil: Lectura Calma (por defecto) --- */
+html[data-profile="calma"] body {
+  background: var(--bg-canvas);
+}
+
+/* --- Perfil: Baja Visión / Alto Contraste AAA --- */
+html[data-profile="alto-contraste"],
 html[data-contrast="high"] {
+  --bg-canvas: #09090b;
+  --bg-surface: #121215;
+  --bg-surface-alt: #1c1c20;
+  --text-primary: #ffffff;
+  --text-secondary: #f4f4f5;
+  --accent-primary: #facc15;
+  --accent-secondary: #facc15;
+  --border-subtle: #facc15;
   color-scheme: dark;
 }
 
+html[data-profile="alto-contraste"] body,
 html[data-contrast="high"] body {
-  background: #000 !important;
-  color: #fff !important;
+  background: #09090b !important;
+  color: #ffffff !important;
+  font-weight: 600;
 }
 
+html[data-profile="alto-contraste"] .lexi-card,
+html[data-profile="alto-contraste"] .lexi-input,
+html[data-profile="alto-contraste"] .lexi-panel,
 html[data-contrast="high"] .lexi-card,
-html[data-contrast="high"] .lexi-panel,
 html[data-contrast="high"] .lexi-input,
-html[data-contrast="high"] select {
-  background: #000 !important;
-  color: #fff !important;
-  border-color: #fff !important;
+html[data-contrast="high"] .lexi-panel {
+  background: #121215 !important;
+  color: #ffffff !important;
+  border: 2px solid #facc15 !important;
   box-shadow: none !important;
 }
 
+html[data-profile="alto-contraste"] h1,
+html[data-profile="alto-contraste"] h2,
+html[data-profile="alto-contraste"] h3,
+html[data-profile="alto-contraste"] h4,
+html[data-profile="alto-contraste"] p,
+html[data-profile="alto-contraste"] span,
+html[data-profile="alto-contraste"] li,
+html[data-profile="alto-contraste"] label,
+html[data-profile="alto-contraste"] dt,
+html[data-profile="alto-contraste"] dd,
 html[data-contrast="high"] h1,
 html[data-contrast="high"] h2,
 html[data-contrast="high"] h3,
@@ -79,59 +174,117 @@ html[data-contrast="high"] h4,
 html[data-contrast="high"] p,
 html[data-contrast="high"] span,
 html[data-contrast="high"] li,
-html[data-contrast="high"] label,
-html[data-contrast="high"] td,
-html[data-contrast="high"] th {
-  color: #fff !important;
+html[data-contrast="high"] label {
+  color: #ffffff !important;
 }
 
+html[data-profile="alto-contraste"] .lexi-btn-primary,
+html[data-contrast="high"] .lexi-btn-primary {
+  background: #facc15 !important;
+  color: #000000 !important;
+}
+
+html[data-profile="alto-contraste"] .lexi-btn-secondary,
+html[data-profile="alto-contraste"] .lexi-btn-ghost,
 html[data-contrast="high"] .lexi-btn-secondary,
 html[data-contrast="high"] .lexi-btn-ghost {
-  background: #000 !important;
-  color: #fff !important;
-  border-color: #fff !important;
+  background: #121215 !important;
+  color: #ffffff !important;
+  border-color: #facc15 !important;
 }
 
-html[data-contrast="high"] .lexi-chip {
-  background: #000 !important;
-  color: #fff !important;
-  border: 2px solid #fff;
+html[data-profile="alto-contraste"] button,
+html[data-profile="alto-contraste"] select,
+html[data-contrast="high"] button,
+html[data-contrast="high"] select {
+  min-height: 52px !important;
 }
 
-html[data-contrast="high"] :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline-color: #ffff00;
+html[data-profile="alto-contraste"] :where(button, select, input, textarea):focus-visible,
+html[data-contrast="high"] :where(button, select, input, textarea):focus-visible {
+  box-shadow: 0 0 0 3px #09090b, 0 0 0 6px #facc15, 0 0 0 9px rgba(250, 204, 21, 0.4);
 }
 
-html[data-contrast="high"] .lexi-focus-ring {
-  border: 2px solid #fff !important;
+/* --- Perfil: Dislexia y TDAH --- */
+html[data-profile="dyslexia-focus"],
+html[data-dyslexic="true"] {
+  --bg-canvas: #fbf7ed;
+  --bg-surface-alt: #f1ead9;
+  --lexi-line-height: 2.05;
+  --lexi-letter-spacing: 0.06em;
+  --lexi-word-spacing: 0.18em;
 }
 
+html[data-profile="dyslexia-focus"] body,
 html[data-dyslexic="true"] body {
   font-family: "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif !important;
-  letter-spacing: 0.045em;
-  word-spacing: 0.12em;
-  line-height: 1.85;
 }
 
-html[data-dyslexic="true"] p,
-html[data-dyslexic="true"] li,
-html[data-dyslexic="true"] .lexi-reading {
-  max-width: 78ch;
+/* --- Perfil: Alerta Visual Sorda --- */
+html[data-profile="alerta-visual"] {
+  --bg-canvas: #f3f5fb;
+  --bg-surface-alt: #e8ecf8;
+  --accent-primary: #1d4ed8;
+  --accent-secondary: #7c3aed;
 }
 
-html[data-focus-mode="true"] [data-focus-block]:not([data-active-block="true"]) {
-  opacity: 0.35;
-  filter: grayscale(0.7);
-  transition: opacity 180ms ease, filter 180ms ease;
+/* --- Modo Enfoque --- */
+html[data-focus-mode="true"] [data-focus-block]:not([data-focus-target="true"]) {
+  opacity: 0.4;
+  transition: opacity 220ms ease;
 }
 
-html[data-focus-mode="true"] [data-active-block="true"] {
-  outline: 3px solid #0d9488;
-  outline-offset: 6px;
-  border-radius: 1rem;
+html[data-focus-mode="true"] [data-focus-target="true"] {
   opacity: 1;
+  outline: 4px solid rgba(194, 65, 12, 0.35);
+  outline-offset: 5px;
+  border-radius: 1.75rem;
 }
 
+/* --- Pulsos háptico-visuales perimetrales --- */
+@keyframes lexi-pulse-emerald {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.45); }
+}
+@keyframes lexi-pulse-cobalt {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.45); }
+}
+@keyframes lexi-pulse-violet {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(124, 58, 237, 0.45); }
+}
+@keyframes lexi-pulse-amber {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.55); }
+}
+
+html[data-pulse="success"] [data-focus-target="true"] { animation: lexi-pulse-emerald 750ms ease-in-out 2; }
+html[data-pulse="voice"] [data-focus-target="true"] { animation: lexi-pulse-cobalt 750ms ease-in-out 2; }
+html[data-pulse="sign"] [data-focus-target="true"] { animation: lexi-pulse-violet 750ms ease-in-out 2; }
+html[data-pulse="error"] [data-focus-target="true"] { animation: lexi-pulse-amber 750ms ease-in-out 2; }
+
+/* --- Regla de lectura magnética --- */
+.lexi-reading-ruler {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 3.2em;
+  pointer-events: none;
+  z-index: 45;
+  background: rgba(250, 204, 21, 0.22);
+  box-shadow: 0 -40vh 0 40vh rgba(255, 255, 255, 0.62), 0 40vh 0 40vh rgba(255, 255, 255, 0.62);
+  border-top: 2px solid rgba(194, 65, 12, 0.55);
+  border-bottom: 2px solid rgba(194, 65, 12, 0.55);
+  transition: top 90ms linear;
+}
+
+html[data-profile="alto-contraste"] .lexi-reading-ruler {
+  background: rgba(250, 204, 21, 0.35);
+  box-shadow: 0 -40vh 0 40vh rgba(9, 9, 11, 0.78), 0 40vh 0 40vh rgba(9, 9, 11, 0.78);
+}
+
+/* --- Guía de encuadre de cámara --- */
 .lexi-camera-guide::before,
 .lexi-camera-guide::after {
   content: "";
@@ -141,7 +294,6 @@ html[data-focus-mode="true"] [data-active-block="true"] {
   border-color: #2dd4bf;
   pointer-events: none;
 }
-
 .lexi-camera-guide::before {
   top: 0.75rem;
   left: 0.75rem;
@@ -149,7 +301,6 @@ html[data-focus-mode="true"] [data-active-block="true"] {
   border-left: 4px solid;
   border-top-left-radius: 0.75rem;
 }
-
 .lexi-camera-guide::after {
   bottom: 0.75rem;
   right: 0.75rem;
@@ -159,23 +310,13 @@ html[data-focus-mode="true"] [data-active-block="true"] {
 }
 
 @keyframes lexi-sign-move {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(12px, -10px, 0) rotate(14deg);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(12px, -10px, 0) rotate(14deg); }
 }
-
-.lexi-sign-active {
-  animation: lexi-sign-move 900ms ease-in-out infinite;
-}
+.lexi-sign-active { animation: lexi-sign-move 900ms ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

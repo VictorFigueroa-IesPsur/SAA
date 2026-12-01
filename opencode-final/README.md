@@ -34,13 +34,14 @@
 | `DB_PASSWORD` | Contraseña |
 | `DB_NAME` | `lexibridge_db` |
 | `DB_SSL` | `false` en local; `true` en Vercel + TiDB Cloud |
+| `AUTH_SECRET` | Secreto largo y aleatorio para firmar la cookie de sesión |
 
 ## Arquitectura
 
 - `src/app/page.tsx`: Server Component con `dynamic = "force-dynamic"` que hidrata el cliente con centros, usuarios, materiales, signos, sesiones y KPIs reales.
 - `src/lib/db.ts`: pool de `mysql2/promise` con SSL opcional. Todas las consultas usan marcadores `?`, nombres completos de tabla (`lexibridge_db.*`) y `WHERE` explícito en borrados.
-- `src/app/api/materials`, `materials/[id]`, `dictionary`, `sessions`: Route Handlers con validación de entrada y respuestas JSON `{ ok, data, error }`.
-- `src/components`: barra WCAG 2.2 AAA, cabecera B2B con KPIs, estudio multimodal de cuatro pestañas, biblioteca filtrable y diccionario LSE.
+- `src/app/api/auth/login|logout|me`, `materials`, `materials/[id]`, `dictionary`, `sessions`, `tts`, `transcribe`, `sign-photo/[id]`: Route Handlers con validación y respuestas JSON `{ ok, data, error }`. El Login verifica `centros_educativos.codigo_acceso` con SQL parametrizada y deja una cookie HTTP-only firmada `lexibridge_center_id`.
+- `src/components`: aula sensorial adaptativa (4 perfiles), pasaporte de accesibilidad, regla de lectura magnética, barra B2B, navbar con centro autenticado, estudio multimodal, semáforo de complejidad, visor fotográfico LSE, panel de impacto y biblioteca.
 - `src/lib/lexi.ts`: simplificación léxica/sintáctica (Lectura Fácil UNE 153101 EX), pasos numerados, glosario y conversión a glosas LSE con estructura SOV.
 
 ## Despliegue en Vercel
