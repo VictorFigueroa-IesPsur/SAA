@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { IconCamera, IconCheck, IconHands, IconMic, IconPause, IconPlay, IconStop, IconVolume } from "@/components/Icons";
-import { SignAvatar } from "@/components/SignAvatar";
+/* eslint-disable @next/next/no-img-element */
 import { useSpeechRecognition } from "@/components/hooks/useSpeechRecognition";
-import { useSpeechSynthesis } from "@/components/hooks/useSpeechSynthesis";
 import { textToGlosses } from "@/lib/lexi";
 import type { Signo } from "@/lib/types";
 
@@ -16,9 +15,17 @@ interface SignPanelProps {
 }
 
 export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
-  const voz = useSpeechSynthesis();
-  const { hablar: hablarVoz } = voz;
   const dictado = useSpeechRecognition();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const hablarVoz = useCallback((texto: string) => {
+    const limpio = texto.trim();
+    if (!limpio) return;
+    audioRef.current?.pause();
+    const audio = new Audio(`/api/tts?q=${encodeURIComponent(limpio.slice(0, 300))}`);
+    audioRef.current = audio;
+    void audio.play().catch(() => undefined);
+  }, []);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -53,7 +60,7 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
     const temporizador = setInterval(() => {
       const indice = (gestoSeleccionado + 1) % gestos.length;
       setGestoSeleccionado(indice);
-      hablarVoz(gestos[indice].palabra_clave, 1);
+      hablarVoz(gestos[indice].palabra_clave);
     }, 3200);
     return () => clearInterval(temporizador);
     function estadoCamaraActivo() {
@@ -112,7 +119,7 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
   const locutarGesto = () => {
     const signo = gestos[gestoSeleccionado];
     if (!signo) return;
-    hablarVoz(signo.palabra_clave, 1);
+    hablarVoz(signo.palabra_clave);
     setMensajeCamara(`Gesto detectado: ${signo.glosa_lse}. Locutando en español.`);
     onRegistrar("signos_a_voz", "gesto-simulado");
   };
@@ -298,12 +305,18 @@ export function SignPanel({ signos, textoBase, onRegistrar }: SignPanelProps) {
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-violet-200 bg-white/80 p-2">
-              <SignAvatar
-                glosa={glosaVisible?.glosa ?? "LISTO"}
-                signo={glosaVisible?.signo ?? null}
-                activo={reproduciendo}
+            <div className="overflow-hidden rounded-xl border border-violet-200 bg-white/80">
+              <img
+                src={
+                  glosaVisible?.signo?.url_foto ||
+                  (glosaVisible?.signo?.id ? `/api/sign-photo/${glosaVisible.signo.id}` : glosaVisible ? `/api/sign-photo/letra-${glosaVisible.glosa.charAt(0)}` : "/api/sign-photo/letra-A")
+                }
+                alt={`Seña LSE para ${glosaVisible?.glosa ?? "inicio"}`}
+                className="aspect-[4/3] w-full object-contain bg-slate-50"
               />
+              <p className="border-t px-3 py-2 text-center text-sm font-black text-violet-900" style={{ borderColor: "var(--border-subtle)" }}>
+                {glosaVisible?.glosa ?? "LISTO"}
+              </p>
             </div>
             <div className="rounded-xl bg-white/80 p-4" role="region" aria-live="polite" aria-label="Ficha cinemática del signo">
               <p className="text-xs font-bold uppercase tracking-wide text-violet-700">Glosa actual</p>

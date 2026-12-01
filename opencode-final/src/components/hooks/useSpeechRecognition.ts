@@ -38,6 +38,8 @@ export function useSpeechRecognition() {
   const [escuchando, setEscuchando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reconocimientoRef = useRef<ReconocimientoVoz | null>(null);
+  const activoRef = useRef(false);
+  const reiniciosRef = useRef(0);
 
   useEffect(() => {
     const ventana = window as unknown as {
@@ -46,6 +48,7 @@ export function useSpeechRecognition() {
     };
     setSoportado(Boolean(ventana.SpeechRecognition ?? ventana.webkitSpeechRecognition));
     return () => {
+      activoRef.current = false;
       try {
         reconocimientoRef.current?.stop();
       } catch {
@@ -64,29 +67,61 @@ export function useSpeechRecognition() {
       const Constructor = ventana.SpeechRecognition ?? ventana.webkitSpeechRecognition;
       if (!Constructor) return false;
 
-      try {
-        reconocimientoRef.current?.stop();
+      const arrancar = () => {
         const reconocimiento = new Constructor();
         reconocimiento.lang = "es-ES";
         reconocimiento.continuous = true;
         reconocimiento.interimResults = true;
         reconocimiento.onresult = (evento) => {
+          reiniciosRef.current = 0;
           for (let index = evento.resultIndex; index < evento.results.length; index += 1) {
             const resultado = evento.results[index];
             alTranscribir(resultado[0].transcript, resultado.isFinal);
           }
         };
         reconocimiento.onerror = (evento) => {
+          if (evento.error === "aborted" || evento.error === "no-speech") return;
           setError(evento.error);
-          setEscuchando(false);
+          if (evento.error === "not-allowed" || evento.error === "service-not-allowed") {
+            activoRef.current = false;
+            setEscuchando(false);
+          }
         };
-        reconocimiento.onend = () => setEscuchando(false);
+        reconocimiento.onend = () => {
+          if (!activoRef.current) {
+            setEscuchando(false);
+            return;
+          }
+          if (reiniciosRef.current > 8) {
+            activoRef.current = false;
+            setEscuchando(false);
+            setError("El micrófono se detuvo. Pulsa Transcribir para continuar.");
+            return;
+          }
+          reiniciosRef.current += 1;
+          try {
+            reconocimientoRef.current = null;
+            arrancar();
+          } catch {
+            activoRef.current = false;
+            setEscuchando(false);
+          }
+        };
         reconocimientoRef.current = reconocimiento;
-        setError(null);
         reconocimiento.start();
+      };
+
+      try {
+        activoRef.current = false;
+        reconocimientoRef.current?.stop();
+        activoRef.current = true;
+        reiniciosRef.current = 0;
+        setError(null);
+        arrancar();
         setEscuchando(true);
         return true;
       } catch {
+        activoRef.current = false;
         setError("No se pudo iniciar el micrófono");
         setEscuchando(false);
         return false;
@@ -96,11 +131,14 @@ export function useSpeechRecognition() {
   );
 
   const detener = useCallback(() => {
+    activoRef.current = false;
+    reiniciosRef.current = 0;
     try {
       reconocimientoRef.current?.stop();
     } catch {
       // Ya detenido.
     }
+    reconocimientoRef.current = null;
     setEscuchando(false);
   }, []);
 

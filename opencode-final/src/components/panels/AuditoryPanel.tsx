@@ -176,7 +176,7 @@ export function AuditoryPanel({ transcripcion, onTranscripcionChange, onRegistra
             </>
           )}
           <div className="mt-4 rounded-xl bg-white/80 p-3" role="status" aria-live="polite">
-            <p className="text-xs font-semibold text-sky-900">{aviso || "Listo para capturar audio"}</p>
+            <p className="text-xs font-semibold text-sky-900">{aviso || reconocimiento.error || "Listo para capturar audio"}</p>
           </div>
         </section>
       </div>

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AdaptationStudio } from "@/components/AdaptationStudio";
 import { CognitiveStepCards } from "@/components/CognitiveStepCards";
-import { IconBrain, IconCheck, IconLayers, IconVolume } from "@/components/Icons";
+import { IconBook, IconBrain, IconCheck, IconLayers, IconVolume } from "@/components/Icons";
 import { useSensorial } from "@/components/SensorialProvider";
 import { SectionTabs, type SeccionTab } from "@/components/SectionTabs";
 import { fetchMateriales, saveSesion } from "@/lib/api";
@@ -59,31 +59,39 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
     sensorial.activarPulso("voice");
   };
 
+  const propsComunes = {
+    centroId,
+    usuarios,
+    autorId,
+    onAutorChange: setAutorId,
+    draft,
+    onDraftChange: setDraft,
+    signos,
+    transcripcion,
+    onTranscripcionChange: setTranscripcion,
+    onGuardado: (material: Material) => {
+      setMateriales((actuales) => [material, ...actuales]);
+      sensorial.activarPulso("success");
+    },
+    onRegistrarSesion: registrar,
+  };
+
   const tabs: SeccionTab[] = [
     {
-      id: "multimodal",
-      etiqueta: "Estudio multimodal",
-      descripcion: "Las cuatro pestañas de adaptación",
+      id: "contenido-docente",
+      etiqueta: "Contenido docente",
+      descripcion: "Crear y guardar material",
+      icono: IconBook,
+      modulo: "multimodal",
+      contenido: <AdaptationStudio {...propsComunes} vista="entrada" />,
+    },
+    {
+      id: "adaptacion",
+      etiqueta: "Adaptación al alumnado",
+      descripcion: "Visual, auditiva, cognitiva y LSE",
       icono: IconLayers,
       modulo: "multimodal",
-      contenido: (
-        <AdaptationStudio
-          centroId={centroId}
-          usuarios={usuarios}
-          autorId={autorId}
-          onAutorChange={setAutorId}
-          draft={draft}
-          onDraftChange={setDraft}
-          signos={signos}
-          transcripcion={transcripcion}
-          onTranscripcionChange={setTranscripcion}
-          onGuardado={(material) => {
-            setMateriales((actuales) => [material, ...actuales]);
-            sensorial.activarPulso("success");
-          }}
-          onRegistrarSesion={registrar}
-        />
-      ),
+      contenido: <AdaptationStudio {...propsComunes} vista="adaptacion" />,
     },
     {
       id: "lectura-facil",
@@ -116,7 +124,7 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
           <h2 className="mb-5 text-2xl font-black">Biblioteca rápida del centro</h2>
           {materiales.length === 0 ? (
             <p className="rounded-3xl border border-dashed p-8 text-center text-sm opacity-70" style={{ borderColor: "var(--border-subtle)" }}>
-              Aún no hay materiales. Guarda una adaptación en la primera pestaña.
+              Aún no hay materiales. Guarda una adaptación desde la pestaña Contenido docente.
             </p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -154,9 +162,9 @@ export function EstudioClient({ centroId, usuarios, signos }: EstudioClientProps
     <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <header className="lexi-page-header">
         <p className="lexi-kicker">Estudio de adaptación</p>
-        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Un apunte. Cuatro formas de entenderlo.</h1>
+        <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Crea contenido y adáptalo por separado.</h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-75 sm:text-base">
-          Voz online MP3, transcripción e ideas clave con pasos espaciados. El modo cognitivo simplifica el contenido, no solo lo hace más visible.
+          El docente prepara el material en su espacio; el alumnado usa las adaptaciones visual, auditiva, cognitiva y LSE sin mezclar la edición con la experiencia de aprendizaje.
         </p>
       </header>
       <SectionTabs tabs={tabs} ariaLabel="Secciones del estudio de adaptación" idBase="estudio" />

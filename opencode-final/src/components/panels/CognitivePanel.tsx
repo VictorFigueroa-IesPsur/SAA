@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { IconBrain, IconCheck, IconPause, IconPlay, IconStop, IconVolume } from "@/components/Icons";
-import { useSpeechSynthesis } from "@/components/hooks/useSpeechSynthesis";
+import { useAudioPlayer } from "@/components/hooks/useAudioPlayer";
 import type { ResultadoSimplificacion } from "@/lib/types";
 
 interface CognitivePanelProps {
@@ -13,8 +13,7 @@ interface CognitivePanelProps {
 }
 
 export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: CognitivePanelProps) {
-  const voz = useSpeechSynthesis();
-  const [velocidad, setVelocidad] = useState(0.9);
+  const audio = useAudioPlayer();
   const [pasoActual, setPasoActual] = useState(-1);
   const [leyendo, setLeyendo] = useState(false);
 
@@ -25,20 +24,30 @@ export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: Cognit
       return;
     }
     setPasoActual(indice);
-    voz.hablar(resultado.pasos[indice], velocidad, () => leerDesde(indice + 1));
+    setLeyendo(true);
+    audio.reproducir(resultado.pasos[indice], () => leerDesde(indice + 1));
   };
 
   const iniciarLectura = () => {
-    if (!voz.soportado || resultado.pasos.length === 0) return;
-    setLeyendo(true);
+    if (resultado.pasos.length === 0) return;
     leerDesde(0);
     onRegistrar();
   };
 
   const detenerLectura = () => {
-    voz.detener();
+    audio.detener();
     setLeyendo(false);
     setPasoActual(-1);
+  };
+
+  const pausarOContinuar = () => {
+    if (audio.enPausa) {
+      audio.reanudar();
+      setLeyendo(true);
+    } else {
+      audio.pausar();
+      setLeyendo(false);
+    }
   };
 
   const reduccion =
@@ -83,7 +92,9 @@ export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: Cognit
                   type="button"
                   aria-label={`Escuchar la idea clave ${indice + 1}: ${idea}`}
                   onClick={() => {
-                    voz.hablar(idea, velocidad);
+                    setLeyendo(false);
+                    setPasoActual(-1);
+                    audio.reproducir(idea);
                     onRegistrar();
                   }}
                   className="lexi-btn-secondary shrink-0 px-3 text-xs"
@@ -137,43 +148,33 @@ export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: Cognit
             <p className="text-sm opacity-75">Cada paso es una acción corta. Avanza sin prisa.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="cognitivo-speed" className="text-xs font-bold">Velocidad</label>
-            <select
-              id="cognitivo-speed"
-              value={velocidad}
-              onChange={(evento) => setVelocidad(Number(evento.target.value))}
-              className="lexi-input w-20 py-2"
-            >
-              <option value={0.8}>0.8x</option>
-              <option value={0.9}>0.9x</option>
-              <option value={1}>1.0x</option>
-            </select>
             <button
               type="button"
               aria-label="Iniciar lectura guiada paso a paso"
               onClick={iniciarLectura}
-              disabled={leyendo || resultado.pasos.length === 0}
+              disabled={(leyendo && !audio.enPausa) || resultado.pasos.length === 0}
               className="lexi-btn-primary px-3"
             >
-              <IconPlay className="h-4 w-4" />
+              <IconPlay className="h-4 w-4" /> Leer pasos
             </button>
             <button
               type="button"
-              aria-label="Pausar la lectura guiada"
-              onClick={() => voz.pausar()}
-              disabled={!voz.hablando || voz.enPausa}
+              aria-label={audio.enPausa ? "Continuar la lectura guiada" : "Pausar la lectura guiada"}
+              onClick={pausarOContinuar}
+              disabled={!audio.reproduciendo}
               className="lexi-btn-secondary px-3"
             >
-              <IconPause className="h-4 w-4" />
+              {audio.enPausa ? <IconPlay className="h-4 w-4" /> : <IconPause className="h-4 w-4" />}
+              {audio.enPausa ? "Continuar" : "Pausar"}
             </button>
             <button
               type="button"
               aria-label="Detener la lectura guiada"
               onClick={detenerLectura}
-              disabled={!voz.hablando}
+              disabled={!audio.reproduciendo && pasoActual < 0}
               className="lexi-btn-secondary px-3"
             >
-              <IconStop className="h-4 w-4" />
+              <IconStop className="h-4 w-4" /> Detener
             </button>
           </div>
         </div>
@@ -206,7 +207,9 @@ export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: Cognit
                   type="button"
                   aria-label={`Escuchar el paso ${indice + 1}`}
                   onClick={() => {
-                    voz.hablar(paso, velocidad);
+                    setLeyendo(false);
+                    setPasoActual(indice);
+                    audio.reproducir(paso, () => setPasoActual(-1));
                     onRegistrar();
                   }}
                   className="lexi-btn-secondary shrink-0 px-3 text-xs"
@@ -220,7 +223,7 @@ export function CognitivePanel({ resultado, textoOriginal, onRegistrar }: Cognit
 
         <p role="status" aria-live="polite" className="mt-5 flex items-center gap-2 text-sm font-bold opacity-75">
           <IconVolume className="h-4 w-4" />
-          {leyendo ? `Leyendo paso ${pasoActual + 1} de ${resultado.pasos.length}` : "Lectura guiada disponible"}
+          {leyendo && pasoActual >= 0 ? `Leyendo paso ${pasoActual + 1} de ${resultado.pasos.length}` : "Lectura guiada disponible"}
         </p>
       </section>
     </div>

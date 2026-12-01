@@ -33,6 +33,7 @@ interface AdaptationStudioProps {
   onTranscripcionChange: (valor: string) => void;
   onGuardado: (material: Material) => void;
   onRegistrarSesion: (modulo: "visual" | "auditivo" | "cognitivo" | "signos_a_voz" | "voz_a_signos", motor: string) => void;
+  vista?: "completa" | "entrada" | "adaptacion";
 }
 
 const TABS: Array<{ id: TabId; etiqueta: string; Icono: typeof IconEye; descripcion: string }> = [
@@ -54,6 +55,7 @@ export function AdaptationStudio({
   onTranscripcionChange,
   onGuardado,
   onRegistrarSesion,
+  vista = "completa",
 }: AdaptationStudioProps) {
   const [tabActiva, setTabActiva] = useState<TabId>("visual");
   const [guardando, setGuardando] = useState(false);
@@ -133,8 +135,9 @@ export function AdaptationStudio({
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lexi-card p-5 lg:col-span-4 lg:p-6" data-focus-block="true">
+      <div className={`grid gap-6 ${vista === "completa" ? "lg:grid-cols-12" : ""}`}>
+        {(vista === "completa" || vista === "entrada") && (
+        <div className={`lexi-card p-5 lg:p-6 ${vista === "completa" ? "lg:col-span-4" : ""}`} data-focus-block="true">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-extrabold text-slate-900">Entrada docente</h3>
@@ -252,8 +255,10 @@ export function AdaptationStudio({
             </p>
           </div>
         </div>
+        )}
 
-        <div className="lexi-card overflow-hidden lg:col-span-8" data-focus-block="true">
+        {(vista === "completa" || vista === "adaptacion") && (
+        <div className={`lexi-card overflow-hidden ${vista === "completa" ? "lg:col-span-8" : ""}`} data-focus-block="true">
           <div
             role="tablist"
             aria-label="Modos de adaptación multimodal"
@@ -332,6 +337,7 @@ export function AdaptationStudio({
             )}
           </div>
         </div>
+        )}
       </div>
 
       {glosas.length > 0 && (
