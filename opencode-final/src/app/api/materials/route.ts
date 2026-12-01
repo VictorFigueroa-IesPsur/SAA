@@ -62,6 +62,9 @@ export async function POST(request: NextRequest) {
     if (!autor || autor.centro_id !== centroId) {
       return errorResponse("El autor seleccionado no pertenece al centro indicado");
     }
+    if (autor.rol === "estudiante") {
+      return errorResponse("Los alumnos no pueden crear contenidos. Selecciona un docente o administrador.", 403);
+    }
 
     const material = await createMaterial({
       centroId,

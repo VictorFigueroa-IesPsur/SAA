@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
   const movimiento = readString(body, "movimiento", 150);
   const expresionFacial = readString(body, "expresionFacial", 100);
   const urlFoto = readString(body, "urlFoto", 500, false) ?? "";
+  const urlVideo = readString(body, "urlVideo", 500, false) ?? "";
 
   if (
     centroId === null ||
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
     const signo = await createSigno({
       centroId,
       urlFoto,
+      urlVideo,
       palabraClave,
       glosaLse,
       categoria,

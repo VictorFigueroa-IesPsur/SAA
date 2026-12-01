@@ -58,6 +58,7 @@ export interface Signo {
   movimiento: string;
   expresion_facial: string;
   url_foto: string;
+  url_video: string;
 }
 
 export interface Sesion {

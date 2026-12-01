@@ -173,13 +173,13 @@ export function SignPhotoStage({ signos, centroId }: SignPhotoStageProps) {
                 <IconVolume className="h-4 w-4" /> Pronunciar seña
               </button>
               <a
-                href={`https://www.spreadthesign.com/es.es/search/?q=${encodeURIComponent(actual.signo?.palabra_clave ?? actual.glosa)}`}
+                href={actual.signo?.url_video || `https://www.spreadthesign.com/es.es/search/?q=${encodeURIComponent(actual.signo?.palabra_clave ?? actual.glosa)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Buscar la seña ${actual.glosa} en la red`}
+                aria-label={`Ver video representativo de la seña ${actual.glosa}`}
                 className="lexi-btn-secondary text-xs"
               >
-                <IconHands className="h-4 w-4" /> Ver seña en la red
+                <IconHands className="h-4 w-4" /> Ver video de la seña
               </a>
               {actual.dactilologico && actual.signo && (
                 <button type="button" aria-label={`Guardar signo ${actual.glosa} en el diccionario`} onClick={() => void guardarDactilologia()} disabled={guardando} className="lexi-btn-primary text-xs">
@@ -187,6 +187,18 @@ export function SignPhotoStage({ signos, centroId }: SignPhotoStageProps) {
                 </button>
               )}
             </div>
+            {actual.signo?.url_video && /\.(mp4|webm|ogg)(\?|$)/i.test(actual.signo.url_video) && (
+              <div className="mt-4 overflow-hidden rounded-2xl border" style={{ borderColor: "var(--border-subtle)" }}>
+                <video
+                  src={actual.signo.url_video}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full"
+                  aria-label={`Video representativo de la seña ${actual.glosa}`}
+                />
+              </div>
+            )}
             <p role="status" aria-live="polite" className="mt-4 text-xs font-semibold opacity-80">{mensaje}</p>
           </aside>
         </div>
