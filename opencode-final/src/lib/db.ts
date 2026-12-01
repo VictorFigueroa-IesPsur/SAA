@@ -21,7 +21,7 @@ interface DbGlobal {
 const globalForDb = globalThis as unknown as DbGlobal;
 
 function createPool(): Pool {
-  const useSsl = process.env.DB_SSL === "true";
+  const useSsl = /^(1|true|yes)$/i.test((process.env.DB_SSL ?? "").trim());
   return mysql.createPool({
     host: process.env.DB_HOST ?? "127.0.0.1",
     port: Number(process.env.DB_PORT ?? 3306),
