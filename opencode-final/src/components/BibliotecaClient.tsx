@@ -26,9 +26,12 @@ export function BibliotecaClient({ centroId, signos }: BibliotecaClientProps) {
       .catch(() => setAviso("No se pudo cargar la biblioteca del centro."));
   }, [centroId]);
 
+  const puedeEditar = sensorial.rolActivo === "docente" || sensorial.rolActivo === "admin_centro";
+
   const props = {
     materiales,
     signos: signosLocales,
+    puedeEditar,
     onCargar: () => {
       sensorial.activarPulso("success");
       window.location.href = "/estudio";
@@ -37,7 +40,7 @@ export function BibliotecaClient({ centroId, signos }: BibliotecaClientProps) {
       void removeMaterial(id).then(() => {
         setMateriales((actuales) => actuales.filter((material) => material.id !== id));
         sensorial.activarPulso("error");
-      });
+      }).catch((e) => setAviso(e instanceof Error ? e.message : "No se pudo eliminar"));
     },
     onAnadirSigno: async (datos: Record<string, unknown>) => {
       const { signo } = await saveSigno({ ...datos, centroId });
@@ -54,7 +57,7 @@ export function BibliotecaClient({ centroId, signos }: BibliotecaClientProps) {
   const tabs: SeccionTab[] = [
     { id: "materiales", etiqueta: "Materiales", descripcion: `${materiales.length} adaptados`, icono: IconBook, contenido: <CenterLibrary {...props} vista="materiales" /> },
     { id: "diccionario", etiqueta: "Diccionario LSE", descripcion: `${signosLocales.length} signos`, icono: IconHands, modulo: "signos", contenido: <CenterLibrary {...props} vista="diccionario" /> },
-    { id: "anadir", etiqueta: "Añadir signo", descripcion: "Ficha cinemática personalizada", icono: IconPlus, contenido: <CenterLibrary {...props} vista="anadir" /> },
+    ...(puedeEditar ? [{ id: "anadir", etiqueta: "Añadir signo", descripcion: "Ficha cinemática personalizada", icono: IconPlus, contenido: <CenterLibrary {...props} vista="anadir" /> } as SeccionTab] : []),
   ];
 
   return (

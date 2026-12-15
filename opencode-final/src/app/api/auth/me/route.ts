@@ -1,17 +1,20 @@
-import { getSesionCentroId } from "@/lib/auth";
-import { getCentroPorId } from "@/lib/db";
-import { errorResponse, okResponse } from "@/lib/validation";
+import { isApiError, requireApiSession } from "@/lib/api-auth";
+import { okResponse } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const centroId = await getSesionCentroId();
-  if (centroId === null) return okResponse({ centro: null });
-
-  try {
-    const centro = await getCentroPorId(centroId);
-    return okResponse({ centro });
-  } catch {
-    return errorResponse("No se pudo leer la sesión institucional", 500);
-  }
+  const session = await requireApiSession();
+  if (isApiError(session)) return session;
+  return okResponse({
+    usuario: {
+      id: session.usuario.id,
+      nombre: session.usuario.nombre_completo,
+      rol: session.usuario.rol,
+      centroId: session.usuario.centro_id,
+      perfil_accesibilidad: session.usuario.perfil_accesibilidad,
+      preferencia_contraste: session.usuario.preferencia_contraste,
+      escala_fuente: session.usuario.escala_fuente,
+    },
+  });
 }

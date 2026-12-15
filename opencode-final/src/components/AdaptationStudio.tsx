@@ -17,6 +17,7 @@ import { SignPanel } from "@/components/panels/SignPanel";
 import { VisualPanel } from "@/components/panels/VisualPanel";
 import { saveMaterial } from "@/lib/api";
 import { EXAMPLE_DRAFTS, simplifyText, textToGlosses } from "@/lib/lexi";
+import { PdfImportCard } from "@/components/pdf/PdfImportCard";
 import type { AdaptacionDraft, Material, Signo, Usuario } from "@/lib/types";
 
 type TabId = "visual" | "auditivo" | "cognitivo" | "signos";
@@ -186,11 +187,11 @@ export function AdaptationStudio({
               <textarea
                 id="studio-contenido"
                 value={draft.contenido}
-                maxLength={20000}
+                maxLength={100000}
                 rows={7}
                 onChange={(event) => cambiarCampo("contenido", event.target.value)}
                 className="lexi-input resize-y"
-                placeholder="Pega aquí el texto del tema o apunte…"
+                placeholder="Pega aquí el texto del tema o apunte… (también puedes importar PDF)"
               />
             </div>
             <div>
@@ -198,7 +199,7 @@ export function AdaptationStudio({
               <textarea
                 id="studio-descripcion"
                 value={draft.descripcionGrafica}
-                maxLength={5000}
+                maxLength={10000}
                 rows={3}
                 onChange={(event) => cambiarCampo("descripcionGrafica", event.target.value)}
                 className="lexi-input resize-y"
@@ -221,6 +222,17 @@ export function AdaptationStudio({
                 ))}
               </select>
             </div>
+
+            <PdfImportCard
+              onExtraido={(r) => {
+                onDraftChange({
+                  ...draft,
+                  titulo: draft.titulo.trim() ? draft.titulo : r.nombre,
+                  contenido: r.texto,
+                });
+                setMensaje(`PDF importado: ${r.paginas} página(s), ${r.caracteres} caracteres.`);
+              }}
+            />
 
             <div>
               <p className="lexi-label">Carga rápida de ejemplos reales</p>

@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Proyecto: LexiBridge (Next.js 15, React 19, TypeScript, Tailwind, MariaDB/TiDB).
+  Dominio: plataforma educativa inclusiva B2B (visual, auditiva, cognitiva, LSE).
+  Restricciones: sin APIs de pago obligatorias, modelos free only, despliegue Vercel.
+  Seguridad: sesión firmada, rol en servidor, centro desde sesión, SQL parametrizado.
+  UX: WCAG 2.2 AA/AAA prácticas, responsive 320-1920, sin scroll horizontal.
+
+rules:
+  proposal:
+    - Incluir objetivo, alcance, riesgos y criterio de aceptación.
+    - Indicar archivos/dominios afectados.
+  specs:
+    - Usar escenarios Given/When/Then.
+    - Cubrir seguridad (401/403), accesibilidad y responsive.
+  design:
+    - Documentar decisiones y alternativas.
+    - No añadir dependencias de pago.
+  tasks:
+    - Tareas pequeñas con verificación.
+    - Marcar [x] solo con evidencia.

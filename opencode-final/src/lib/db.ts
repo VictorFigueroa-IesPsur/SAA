@@ -80,6 +80,26 @@ export interface CreateSesionInput {
   tiempoAhorradoSeg: number;
 }
 
+export interface UsuarioAuth extends Usuario {
+  pin_hash: string | null;
+}
+
+export interface UpdateMaterialInput {
+  id: number;
+  centroId: number;
+  asignatura: string;
+  titulo: string;
+  contenido: string;
+  versionLecturaFacil: string;
+  pasosCognitivos: string[];
+  descripcionVisualAudio: string;
+  transcripcionClase: string;
+  glosasLse: string[];
+  origenPdfNombre?: string | null;
+  origenPdfPaginas?: number | null;
+  origenPdfPaginasOcr?: number | null;
+}
+
 function num(value: unknown): number {
   const parsed = typeof value === "number" ? value : Number(value ?? 0);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -163,6 +183,9 @@ function mapMaterial(row: DbRow): Material {
     descripcion_visual_audio: str(row.descripcion_visual_audio),
     transcripcion_clase: str(row.transcripcion_clase),
     glosas_lse: stringArray(row.glosas_lse),
+    origen_pdf_nombre: row.origen_pdf_nombre ? str(row.origen_pdf_nombre) : null,
+    origen_pdf_paginas: row.origen_pdf_paginas === null || row.origen_pdf_paginas === undefined ? null : num(row.origen_pdf_paginas),
+    origen_pdf_paginas_ocr: row.origen_pdf_paginas_ocr === null || row.origen_pdf_paginas_ocr === undefined ? null : num(row.origen_pdf_paginas_ocr),
     creado_en: iso(row.creado_en),
   };
 }
@@ -225,6 +248,13 @@ export async function getUsuarios(centroId?: number): Promise<Usuario[]> {
   return result.map(mapUsuario);
 }
 
+function mapUsuarioAuth(row: DbRow): UsuarioAuth {
+  return {
+    ...mapUsuario(row),
+    pin_hash: row.pin_hash === null || row.pin_hash === undefined ? null : str(row.pin_hash),
+  };
+}
+
 export async function getUsuarioPorId(id: number): Promise<Usuario | null> {
   const result = await rows<DbRow>(
     "SELECT id, centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente FROM lexibridge_db.usuarios WHERE id = ?",
@@ -233,23 +263,89 @@ export async function getUsuarioPorId(id: number): Promise<Usuario | null> {
   return result.length > 0 ? mapUsuario(result[0]) : null;
 }
 
+const USER_AUTH_COLS = "id, centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente, pin_hash";
+const USER_COLS = "id, centro_id, nombre_completo, email, rol, perfil_accesibilidad, preferencia_contraste, escala_fuente";
+
+async function queryUsuariosAuth(sqlAuth: string, sqlBase: string, values: SqlValue[]): Promise<DbRow[]> {
+  try {
+    return await rows<DbRow>(sqlAuth, values);
+  } catch {
+    return await rows<DbRow>(sqlBase, values);
+  }
+}
+
+export async function getUsuarioAuthPorId(id: number): Promise<UsuarioAuth | null> {
+  const result = await queryUsuariosAuth(
+    `SELECT ${USER_AUTH_COLS} FROM lexibridge_db.usuarios WHERE id = ?`,
+    `SELECT ${USER_COLS} FROM lexibridge_db.usuarios WHERE id = ?`,
+    [id],
+  );
+  return result.length > 0 ? mapUsuarioAuth(result[0]) : null;
+}
+
+export async function getUsuarioPorEmailCentro(email: string, centroId: number): Promise<UsuarioAuth | null> {
+  const result = await queryUsuariosAuth(
+    `SELECT ${USER_AUTH_COLS} FROM lexibridge_db.usuarios WHERE email = ? AND centro_id = ? LIMIT 1`,
+    `SELECT ${USER_COLS} FROM lexibridge_db.usuarios WHERE email = ? AND centro_id = ? LIMIT 1`,
+    [email, centroId],
+  );
+  return result.length > 0 ? mapUsuarioAuth(result[0]) : null;
+}
+
+export async function getUsuariosAuthPorCentro(centroId: number): Promise<UsuarioAuth[]> {
+  const result = await queryUsuariosAuth(
+    `SELECT ${USER_AUTH_COLS} FROM lexibridge_db.usuarios WHERE centro_id = ? ORDER BY rol, nombre_completo`,
+    `SELECT ${USER_COLS} FROM lexibridge_db.usuarios WHERE centro_id = ? ORDER BY rol, nombre_completo`,
+    [centroId],
+  );
+  return result.map(mapUsuarioAuth);
+}
+
+export async function guardarPinUsuario(usuarioId: number, pinHash: string): Promise<void> {
+  await pool.execute("UPDATE lexibridge_db.usuarios SET pin_hash = ? WHERE id = ?", [pinHash, usuarioId]);
+}
+
+const MATERIAL_COLS = "id, centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse, creado_en";
+const MATERIAL_COLS_EXT = "id, centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse, origen_pdf_nombre, origen_pdf_paginas, origen_pdf_paginas_ocr, creado_en";
+
+async function queryMateriales(sqlExt: string, sqlBase: string, values: SqlValue[]): Promise<DbRow[]> {
+  try {
+    return await rows<DbRow>(sqlExt, values);
+  } catch {
+    return await rows<DbRow>(sqlBase, values);
+  }
+}
+
 export async function getMateriales(centroId?: number): Promise<Material[]> {
   const result =
     centroId && centroId > 0
-      ? await rows<DbRow>(
-          "SELECT id, centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse, creado_en FROM lexibridge_db.materiales_educativos WHERE centro_id = ? ORDER BY id DESC",
+      ? await queryMateriales(
+          `SELECT ${MATERIAL_COLS_EXT} FROM lexibridge_db.materiales_educativos WHERE centro_id = ? ORDER BY id DESC`,
+          `SELECT ${MATERIAL_COLS} FROM lexibridge_db.materiales_educativos WHERE centro_id = ? ORDER BY id DESC`,
           [centroId],
         )
-      : await rows<DbRow>(
-          "SELECT id, centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse, creado_en FROM lexibridge_db.materiales_educativos ORDER BY id DESC",
+      : await queryMateriales(
+          `SELECT ${MATERIAL_COLS_EXT} FROM lexibridge_db.materiales_educativos ORDER BY id DESC`,
+          `SELECT ${MATERIAL_COLS} FROM lexibridge_db.materiales_educativos ORDER BY id DESC`,
+          [],
         );
   return result.map(mapMaterial);
 }
 
 export async function getMaterialPorId(id: number): Promise<Material | null> {
-  const result = await rows<DbRow>(
-    "SELECT id, centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse, creado_en FROM lexibridge_db.materiales_educativos WHERE id = ?",
+  const result = await queryMateriales(
+    `SELECT ${MATERIAL_COLS_EXT} FROM lexibridge_db.materiales_educativos WHERE id = ?`,
+    `SELECT ${MATERIAL_COLS} FROM lexibridge_db.materiales_educativos WHERE id = ?`,
     [id],
+  );
+  return result.length > 0 ? mapMaterial(result[0]) : null;
+}
+
+export async function getMaterialPorIdCentro(id: number, centroId: number): Promise<Material | null> {
+  const result = await queryMateriales(
+    `SELECT ${MATERIAL_COLS_EXT} FROM lexibridge_db.materiales_educativos WHERE id = ? AND centro_id = ?`,
+    `SELECT ${MATERIAL_COLS} FROM lexibridge_db.materiales_educativos WHERE id = ? AND centro_id = ?`,
+    [id, centroId],
   );
   return result.length > 0 ? mapMaterial(result[0]) : null;
 }
@@ -326,43 +422,56 @@ export async function getKpisCentro(centroId: number): Promise<KpisCentro> {
   };
 }
 
-export async function createMaterial(input: CreateMaterialInput): Promise<Material | null> {
+export async function createMaterial(input: CreateMaterialInput & { origenPdfNombre?: string | null; origenPdfPaginas?: number | null; origenPdfPaginasOcr?: number | null }): Promise<Material | null> {
   const connection = await pool.getConnection();
   let materialId = 0;
-
   try {
     await connection.beginTransaction();
-
-    const [materialResult] = await connection.execute(
-      "INSERT INTO lexibridge_db.materiales_educativos (centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [
-        input.centroId,
-        input.autorId,
-        input.asignatura,
-        input.titulo,
-        input.contenido,
-        input.versionLecturaFacil,
-        JSON.stringify(input.pasosCognitivos),
-        input.descripcionVisualAudio,
-        input.transcripcionClase,
-        JSON.stringify(input.glosasLse),
-      ],
-    );
-    materialId = Number((materialResult as ResultSetHeader).insertId);
+    let materialResult: ResultSetHeader;
+    try {
+      const [res] = await connection.execute(
+        "INSERT INTO lexibridge_db.materiales_educativos (centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse, origen_pdf_nombre, origen_pdf_paginas, origen_pdf_paginas_ocr) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+          input.centroId,
+          input.autorId,
+          input.asignatura,
+          input.titulo,
+          input.contenido,
+          input.versionLecturaFacil,
+          JSON.stringify(input.pasosCognitivos),
+          input.descripcionVisualAudio,
+          input.transcripcionClase,
+          JSON.stringify(input.glosasLse),
+          input.origenPdfNombre ?? null,
+          input.origenPdfPaginas ?? null,
+          input.origenPdfPaginasOcr ?? null,
+        ],
+      );
+      materialResult = res as ResultSetHeader;
+    } catch {
+      const [res] = await connection.execute(
+        "INSERT INTO lexibridge_db.materiales_educativos (centro_id, autor_id, asignatura, titulo, contenido_original, version_lectura_facil, pasos_cognitivos, descripcion_visual_audio, transcripcion_clase, glosas_lse) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+          input.centroId,
+          input.autorId,
+          input.asignatura,
+          input.titulo,
+          input.contenido,
+          input.versionLecturaFacil,
+          JSON.stringify(input.pasosCognitivos),
+          input.descripcionVisualAudio,
+          input.transcripcionClase,
+          JSON.stringify(input.glosasLse),
+        ],
+      );
+      materialResult = res as ResultSetHeader;
+    }
+    materialId = Number(materialResult.insertId);
 
     await connection.execute(
       "INSERT INTO lexibridge_db.sesiones_accesibilidad (centro_id, usuario_id, material_id, modulo, motor_procesamiento, latencia_ms, tiempo_ahorrado_seg) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [
-        input.centroId,
-        input.autorId,
-        materialId,
-        "cognitivo",
-        "motor-lectura-facil",
-        input.latenciaMs,
-        input.tiempoAhorradoSeg,
-      ],
+      [input.centroId, input.autorId, materialId, "cognitivo", "motor-lectura-facil", input.latenciaMs, input.tiempoAhorradoSeg],
     );
-
     await connection.commit();
   } catch (error) {
     await connection.rollback();
@@ -370,12 +479,37 @@ export async function createMaterial(input: CreateMaterialInput): Promise<Materi
   } finally {
     connection.release();
   }
-
   return getMaterialPorId(materialId);
 }
 
-export async function deleteMaterial(id: number): Promise<boolean> {
-  const [result] = await pool.execute("DELETE FROM lexibridge_db.materiales_educativos WHERE id = ?", [id]);
+export async function updateMaterial(input: UpdateMaterialInput): Promise<Material | null> {
+  try {
+    await pool.execute(
+      "UPDATE lexibridge_db.materiales_educativos SET asignatura = ?, titulo = ?, contenido_original = ?, version_lectura_facil = ?, pasos_cognitivos = ?, descripcion_visual_audio = ?, transcripcion_clase = ?, glosas_lse = ?, origen_pdf_nombre = ?, origen_pdf_paginas = ?, origen_pdf_paginas_ocr = ? WHERE id = ? AND centro_id = ?",
+      [
+        input.asignatura, input.titulo, input.contenido, input.versionLecturaFacil,
+        JSON.stringify(input.pasosCognitivos), input.descripcionVisualAudio, input.transcripcionClase,
+        JSON.stringify(input.glosasLse), input.origenPdfNombre ?? null, input.origenPdfPaginas ?? null,
+        input.origenPdfPaginasOcr ?? null, input.id, input.centroId,
+      ],
+    );
+  } catch {
+    await pool.execute(
+      "UPDATE lexibridge_db.materiales_educativos SET asignatura = ?, titulo = ?, contenido_original = ?, version_lectura_facil = ?, pasos_cognitivos = ?, descripcion_visual_audio = ?, transcripcion_clase = ?, glosas_lse = ? WHERE id = ? AND centro_id = ?",
+      [
+        input.asignatura, input.titulo, input.contenido, input.versionLecturaFacil,
+        JSON.stringify(input.pasosCognitivos), input.descripcionVisualAudio, input.transcripcionClase,
+        JSON.stringify(input.glosasLse), input.id, input.centroId,
+      ],
+    );
+  }
+  return getMaterialPorIdCentro(input.id, input.centroId);
+}
+
+export async function deleteMaterial(id: number, centroId?: number): Promise<boolean> {
+  const [result] = centroId
+    ? await pool.execute("DELETE FROM lexibridge_db.materiales_educativos WHERE id = ? AND centro_id = ?", [id, centroId])
+    : await pool.execute("DELETE FROM lexibridge_db.materiales_educativos WHERE id = ?", [id]);
   return (result as ResultSetHeader).affectedRows > 0;
 }
 

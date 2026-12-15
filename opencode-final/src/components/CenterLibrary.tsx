@@ -8,6 +8,7 @@ import type { Material, Signo } from "@/lib/types";
 interface CenterLibraryProps {
   materiales: Material[];
   signos: Signo[];
+  puedeEditar?: boolean;
   onCargar: (material: Material) => void;
   onEliminar: (id: number) => void;
   onAnadirSigno: (datos: Record<string, unknown>) => Promise<void>;
@@ -38,6 +39,7 @@ const FORM_VACIO: SignoForm = {
 export function CenterLibrary({
   materiales,
   signos,
+  puedeEditar = false,
   onCargar,
   onEliminar,
   onAnadirSigno,
@@ -181,7 +183,7 @@ export function CenterLibrary({
                     >
                       <IconVolume className="h-4 w-4" />
                     </button>
-                    <button
+                    {puedeEditar && (<button
                       type="button"
                       aria-label={`Eliminar "${material.titulo}"`}
                       onClick={() => {
@@ -190,7 +192,7 @@ export function CenterLibrary({
                       className="lexi-btn-secondary px-2.5 py-2 text-red-600 hover:border-red-300 hover:bg-red-50"
                     >
                       <IconTrash className="h-4 w-4" />
-                    </button>
+                    </button>)}
                   </div>
                 </div>
               </li>
@@ -243,7 +245,7 @@ export function CenterLibrary({
             </ul>
           </div>
 
-          {(vista === "todos" || vista === "anadir") && (
+          {(puedeEditar && (vista === "todos" || vista === "anadir")) && (
           <form onSubmit={enviarSigno} className="lexi-card mt-6 p-5 lg:p-6" data-focus-block="true">
             <h3 className="mb-1 text-lg font-extrabold text-slate-900">Añadir signo del centro</h3>
             <p className="mb-4 text-xs text-slate-500">La ficha cinemática alimenta el avatar de LexiBridge Sign.</p>

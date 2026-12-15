@@ -39,13 +39,30 @@ export function SensorialProvider({ children }: { children: React.ReactNode }) {
       if (guardado) {
         const parseado: unknown = JSON.parse(guardado);
         if (parseado && typeof parseado === "object") {
-          setEstado({ ...ESTADO_DEFAULT, ...(parseado as Partial<EstadoSensorial>), pulso: "none" });
+          const parcial = parseado as Partial<EstadoSensorial>;
+          // El rol ya no se confía desde localStorage; se hidrata desde la sesión.
+          setEstado({ ...ESTADO_DEFAULT, ...parcial, rolActivo: null, usuarioActivoNombre: null, pulso: "none" });
         }
       }
     } catch {
       // Preferencias en memoria si localStorage está bloqueado.
     }
-    setListo(true);
+    fetch("/api/auth/me")
+      .then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        const usuario = data?.data?.usuario;
+        if (r.ok && usuario?.rol) {
+          setEstado((actual) => ({
+            ...actual,
+            rolActivo: usuario.rol,
+            usuarioActivoNombre: usuario.nombre ?? null,
+            perfil: usuario.perfil_accesibilidad === "visual" ? "alto-contraste" : usuario.perfil_accesibilidad === "cognitiva" ? "dislexia-focus" : actual.perfil,
+            escalaFuente: typeof usuario.escala_fuente === "number" ? Math.min(1.4, Math.max(0.9, usuario.escala_fuente / 100)) : actual.escalaFuente,
+          }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setListo(true));
   }, []);
 
   useEffect(() => {

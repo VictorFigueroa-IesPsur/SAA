@@ -44,6 +44,9 @@ export interface Material {
   descripcion_visual_audio: string;
   transcripcion_clase: string;
   glosas_lse: string[];
+  origen_pdf_nombre?: string | null;
+  origen_pdf_paginas?: number | null;
+  origen_pdf_paginas_ocr?: number | null;
   creado_en: string;
 }
 

@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 
+import { isApiError, requireApiSession } from "@/lib/api-auth";
+import { rateLimit } from "@/lib/rate-limit";
 import { errorResponse, okResponse } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +10,12 @@ export const runtime = "nodejs";
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
+  const session = await requireApiSession();
+  if (isApiError(session)) return session;
+  if (!rateLimit(`stt:${session.usuarioId}`, 20, 10 * 60 * 1000)) {
+    return errorResponse("Demasiadas solicitudes de transcripción. Espera unos minutos.", 429);
+  }
+
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) {
     return errorResponse("STT no configurado: falta GROQ_API_KEY en el servidor", 503);

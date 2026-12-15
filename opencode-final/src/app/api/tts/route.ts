@@ -1,39 +1,28 @@
-import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import type { NextRequest } from "next/server";
 
+import { isApiError, requireApiSession } from "@/lib/api-auth";
+import { synthesizeEdgeTts } from "@/lib/edge-tts";
+import { rateLimit } from "@/lib/rate-limit";
 import { errorResponse, okResponse, readObject, readString } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const MAX_TEXTO = 800;
-const VOZ_ES = "es-ES-ElviraNeural";
-
-async function sintetizar(texto: string): Promise<Buffer> {
-  const tts = new MsEdgeTTS();
-  try {
-    await tts.setMetadata(VOZ_ES, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(texto);
-    const chunks: Buffer[] = [];
-    await new Promise<void>((resolve, reject) => {
-      audioStream.on("data", (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
-      audioStream.on("end", () => resolve());
-      audioStream.on("error", (error: unknown) => reject(error));
-    });
-    return Buffer.concat(chunks);
-  } finally {
-    tts.close();
-  }
-}
+const MAX_TEXTO = 1200;
 
 export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!rateLimit(`tts:${ip}`, 30, 10 * 60 * 1000)) {
+    return errorResponse("Demasiadas solicitudes de voz. Espera unos minutos.", 429);
+  }
+
   const texto = (request.nextUrl.searchParams.get("q") ?? "").trim();
   if (!texto || texto.length > MAX_TEXTO) {
-    return errorResponse("Parámetro q no válido (1–800 caracteres)");
+    return errorResponse("Parámetro q no válido (1–1200 caracteres)");
   }
 
   try {
-    const audio = await sintetizar(texto);
+    const audio = await synthesizeEdgeTts(texto);
     if (audio.byteLength < 64) {
       return errorResponse("No se pudo sintetizar el audio en este momento", 502);
     }
@@ -41,7 +30,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "private, max-age=3600",
         "Content-Length": String(audio.byteLength),
       },
     });
@@ -53,12 +42,15 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await requireApiSession();
+  if (isApiError(session)) return session;
+  if (!rateLimit(`tts:${session.usuarioId}`, 60, 10 * 60 * 1000)) {
+    return errorResponse("Demasiadas solicitudes de voz. Espera unos minutos.", 429);
+  }
   const raw: unknown = await request.json().catch(() => null);
   const body = readObject(raw);
   if (!body) return errorResponse("Cuerpo JSON no válido");
-
   const texto = readString(body, "texto", MAX_TEXTO);
   if (texto === null) return errorResponse("Texto no válido o demasiado largo");
-
   return okResponse({ url: `/api/tts?q=${encodeURIComponent(texto)}` });
 }

@@ -104,85 +104,74 @@ function splitSentences(text: string): string[] {
     .filter((sentence) => sentence.length > 0);
 }
 
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
-const ENLACES = new Set([
-  "a", "al", "con", "de", "del", "en", "la", "las", "el", "los", "o", "por", "para", "que", "y",
-]);
 
-/** Divide frases largas en ideas cortas: el objetivo cognitivo es separar, no adornar. */
-function dividirEnIdeas(sentences: string[]): string[] {
-  const ideas: string[] = [];
-  for (const sentence of sentences) {
-    const limpia = sentence.replace(/[.!?]+$/, "").replace(/\s+/g, " ").trim();
-    if (!limpia) continue;
-    const fragmentos = limpia
-      .split(/[,;:]|\s+y\s+|\s+pero\s+|\s+porque\s+/i)
-      .map((fragmento) => fragmento.trim())
-      .filter((fragmento) => fragmento.length > 0);
-
-    for (const fragmento of fragmentos) {
-      const palabras = fragmento.split(" ");
-      if (palabras.length <= 20) {
-        ideas.push(capitalize(fragmento));
-        continue;
-      }
-      for (let indice = 0; indice < palabras.length; ) {
-        const trozo = palabras.slice(indice, indice + 18);
-        while (
-          trozo.length > 1 &&
-          ENLACES.has(trozo[trozo.length - 1].toLowerCase().replace(/[.,;:]$/, ""))
-        ) {
-          trozo.pop();
-        }
-        if (trozo.length === 0) break;
-        ideas.push(capitalize(trozo.join(" ")));
-        indice += trozo.length;
-      }
-    }
-  }
-  return ideas.slice(0, 8).map((idea) => idea.replace(/[.\s]+$/, ""));
-}
 
 export function simplifyText(text: string): ResultadoSimplificacion {
   const original = text.trim();
   if (!original) {
-    return {
-      texto: "",
-      ideasClave: [],
-      pasos: [],
-      glosario: [],
-      palabrasOriginales: 0,
-      palabrasSimplificadas: 0,
-    };
+    return { texto: "", ideasClave: [], pasos: [], glosario: [], palabrasOriginales: 0, palabrasSimplificadas: 0 };
   }
 
-  let simplified = original;
+  let simplified = original
+    .replace(/\u00A0/g, " ")
+    .replace(/-\n(?=[a-záéíóúñü])/gi, "")
+    .replace(/\r/g, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
   const ordered = [...REPLACEMENTS].sort((a, b) => b[0].length - a[0].length);
   for (const [complexTerm, simpleTerm] of ordered) {
     simplified = simplified.replace(new RegExp(escapeRegExp(complexTerm), "gi"), simpleTerm);
   }
   simplified = simplified
-    .replace(/\s{2,}/g, " ")
+    .replace(/\bno obstante\b/gi, "pero")
+    .replace(/\basimismo\b/gi, "también")
+    .replace(/\bpor consiguiente\b/gi, "por eso")
+    .replace(/\bdebido a que\b/gi, "porque")
+    .replace(/\bcon el fin de\b/gi, "para")
+    .replace(/\ben consecuencia\b/gi, "por eso")
     .replace(/\s+([.,;:)])/g, "$1")
     .replace(/(\()\s+/g, "$1")
+    .replace(/\s{2,}/g, " ")
     .trim();
 
-  const sentences = splitSentences(simplified).slice(0, 6);
-  const ideas = dividirEnIdeas(sentences);
-  const texto = ideas.length > 0 ? `${ideas.join(". ")}.` : simplified;
-  const pasos = ideas.map((idea, index) => `Paso ${index + 1}: ${idea}.`);
+  const rawSentences = splitSentences(simplified);
+  const sentences = rawSentences.flatMap((s) => {
+    const words = s.split(/\s+/).filter(Boolean);
+    if (words.length <= 24) return [s];
+    const parts = s.split(/,\s+|;\s+|\s+(?:pero|porque|aunque|y|o)\s+/i).map((p) => p.trim()).filter(Boolean);
+    return parts.length > 1 ? parts : [s];
+  }).filter(Boolean);
+
+  const ideas = sentences.map((sentence) =>
+    sentence
+      .replace(/^\s*(además|por tanto|sin embargo|en consecuencia|finalmente|es decir|por eso|pero|también)\s*[,:-]?\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/[.;:]+$/g, "")
+  ).filter((s) => s.length > 0);
+
+  const texto = ideas.map((idea) => {
+    const clean = idea.charAt(0).toUpperCase() + idea.slice(1);
+    return /[.!?]$/.test(clean) ? clean : `${clean}.`;
+  }).join("\n");
+
+  const ideasClave = ideas.slice(0, 5);
+  const pasos = ideas.slice(0, 8).map((idea, index) => `Paso ${index + 1}: ${idea.charAt(0).toUpperCase() + idea.slice(1)}.`);
 
   const lowerOriginal = original.toLocaleLowerCase("es");
-  const glosario = GLOSSARY.filter((item) =>
-    lowerOriginal.includes(item.termino.toLocaleLowerCase("es")),
-  ).slice(0, 6);
+  const glosarioBase = GLOSSARY.filter((item) => lowerOriginal.includes(item.termino.toLocaleLowerCase("es")));
+  const acronimos = Array.from(new Set(original.match(/\b[A-ZÁÉÍÓÚÑ]{2,6}\b/g) ?? []))
+    .filter((a) => !["PDF", "LSE", "IA"].includes(a))
+    .slice(0, 4)
+    .map((termino) => ({ termino, explicacion: `Sigla: revisa su significado en el contexto del tema (${termino}).` }));
+  const glosario = [...glosarioBase, ...acronimos].slice(0, 8);
 
   return {
     texto,
-    ideasClave: ideas.slice(0, 3),
+    ideasClave,
     pasos,
     glosario,
     palabrasOriginales: original.split(/\s+/).filter(Boolean).length,

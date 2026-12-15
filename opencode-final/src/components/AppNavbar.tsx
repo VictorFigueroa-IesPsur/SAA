@@ -37,7 +37,7 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:px-8">
       <nav
-        className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 rounded-[1.75rem] border px-3 py-2.5 backdrop-blur-md sm:px-4"
+        className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-2 rounded-[1.75rem] border px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-4"
         style={{
           borderColor: "color-mix(in srgb, var(--border-subtle) 80%, white)",
           background: "color-mix(in srgb, var(--bg-surface) 88%, transparent)",
@@ -58,7 +58,7 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
           </span>
         </Link>
 
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <div className="order-3 flex w-full items-center gap-1.5 overflow-x-auto pb-1 sm:order-none sm:ml-auto sm:w-auto sm:overflow-visible sm:pb-0">
           {enlacesVisibles.map((enlace) => {
             const activo = pathname === enlace.href;
             return (
@@ -66,7 +66,7 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
                 key={enlace.href}
                 href={enlace.href}
                 aria-current={activo ? "page" : undefined}
-                className="flex min-h-12 items-center rounded-2xl px-3 text-xs font-bold transition sm:px-4 sm:text-sm"
+                className="flex min-h-11 shrink-0 items-center rounded-2xl px-3 text-xs font-bold transition sm:min-h-12 sm:px-4 sm:text-sm"
                 style={
                   activo
                     ? { background: "var(--brand-ink)", color: "#fff" }
@@ -80,7 +80,7 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
         </div>
 
         {centroNombre ? (
-          <div className="flex w-full items-center gap-2 border-t pt-2 sm:w-auto sm:border-t-0 sm:pt-0" style={{ borderColor: "var(--border-subtle)" }}>
+          <div className="order-2 ml-auto flex items-center gap-2 sm:order-none sm:ml-0 sm:border-t-0 sm:pt-0" style={{ borderColor: "var(--border-subtle)" }}>
             <span
               className="hidden max-w-[14rem] truncate rounded-full px-3 py-2 text-xs font-bold lg:inline-block"
               style={{ background: "#ecfdf5", color: "#115e59" }}
@@ -92,7 +92,7 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
               type="button"
               aria-label="Cerrar sesión institucional"
               onClick={() => void cerrarSesion()}
-              className="lexi-btn-secondary w-full px-3 text-xs sm:w-auto"
+              className="lexi-btn-secondary px-3 text-xs"
             >
               <IconReset className="h-4 w-4" />
               Salir
