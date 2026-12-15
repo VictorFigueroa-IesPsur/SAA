@@ -57,8 +57,8 @@ export function PdfImportCard({ onExtraido }: Props) {
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-teal-100 text-teal-800"><IconBook className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-black">Importar PDF (sin subir archivo)</p>
-          <p className="mt-1 text-xs opacity-75">Se extrae el texto en tu navegador. Si el PDF es escaneado, puedes activar OCR bajo demanda.</p>
+          <p className="text-sm font-black">Importar PDF con OCR (sin subir archivo)</p>
+          <p className="mt-1 text-xs opacity-75">Extrae texto en tu navegador. Si el PDF es escaneado o no tiene texto, aparecerá la opción de <strong>Reconocer texto (OCR)</strong>.</p>
         </div>
       </div>
 
@@ -74,9 +74,31 @@ export function PdfImportCard({ onExtraido }: Props) {
         <button type="button" className="lexi-btn-primary px-4 text-sm" disabled={ocupado} onClick={() => inputRef.current?.click()}>
           <IconPlus className="h-4 w-4" /> {ocupado ? "Procesando..." : "Seleccionar PDF"}
         </button>
-        {ultimoArchivo && ofrecerOcr && (
+        <button
+          type="button"
+          className="lexi-btn-secondary px-4 text-sm"
+          disabled={ocupado}
+          onClick={async () => {
+            try {
+              setOcupado(true);
+              setError("");
+              setProgreso("Cargando PDF de muestra...");
+              const res = await fetch("/samples/muestra-accesibilidad.pdf");
+              const blob = await res.blob();
+              const file = new File([blob], "muestra-accesibilidad.pdf", { type: "application/pdf" });
+              setUltimoArchivo(file);
+              await procesar(file, false);
+            } catch {
+              setError("No se pudo cargar la muestra de PDF.");
+              setOcupado(false);
+            }
+          }}
+        >
+          Cargar PDF de muestra
+        </button>
+        {ultimoArchivo && (
           <button type="button" className="lexi-btn-secondary px-4 text-sm" disabled={ocupado} onClick={() => ultimoArchivo && void procesar(ultimoArchivo, true)}>
-            Reconocer texto (OCR)
+            Aplicar OCR
           </button>
         )}
       </div>

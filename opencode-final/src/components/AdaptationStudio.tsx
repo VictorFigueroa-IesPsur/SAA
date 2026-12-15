@@ -235,7 +235,8 @@ export function AdaptationStudio({
             />
 
             <div>
-              <p className="lexi-label">Carga rápida de ejemplos reales</p>
+              <p className="lexi-label">Muestras de prueba (texto)</p>
+              <p className="mb-2 text-xs opacity-70">Carga un ejemplo para comprobar la adaptación y el guardado.</p>
               <div className="flex flex-wrap gap-2">
                 {EXAMPLE_DRAFTS.map((ejemplo) => (
                   <button
@@ -277,6 +278,58 @@ export function AdaptationStudio({
             >
               {mensaje || "El guardado crea el material y una sesión de accesibilidad en una transacción."}
             </p>
+
+            <div className="grid gap-2 sm:grid-cols-3">
+              <button
+                type="button"
+                className="lexi-btn-secondary w-full px-3 text-xs"
+                onClick={async () => {
+                  const texto = `# ${draft.titulo}\nAsignatura: ${draft.asignatura}\n\n## Texto original\n${draft.contenido}\n\n## Lectura fácil\n${simplificacion.texto}\n\n## Ideas clave\n${simplificacion.ideasClave.map((i, n) => `${n + 1}. ${i}`).join("\n")}\n\n## Pasos\n${simplificacion.pasos.join("\n")}\n\n## Glosario\n${simplificacion.glosario.map((g) => `- ${g.termino}: ${g.explicacion}`).join("\n")}\n\n## Glosas LSE\n${glosas.join(", ")}\n`;
+                  try { await navigator.clipboard.writeText(texto); setMensaje("Adaptación copiada al portapapeles."); }
+                  catch { setMensaje("No se pudo copiar. Puedes usar Descargar TXT."); }
+                }}
+              >
+                Copiar adaptación
+              </button>
+              <button
+                type="button"
+                className="lexi-btn-secondary w-full px-3 text-xs"
+                onClick={() => {
+                  const texto = `# ${draft.titulo}\nAsignatura: ${draft.asignatura}\n\n## Texto original\n${draft.contenido}\n\n## Lectura fácil\n${simplificacion.texto}\n\n## Ideas clave\n${simplificacion.ideasClave.map((i, n) => `${n + 1}. ${i}`).join("\n")}\n\n## Pasos\n${simplificacion.pasos.join("\n")}\n\n## Glosario\n${simplificacion.glosario.map((g) => `- ${g.termino}: ${g.explicacion}`).join("\n")}\n\n## Glosas LSE\n${glosas.join(", ")}\n`;
+                  const blob = new Blob([texto], { type: "text/plain;charset=utf-8" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `${(draft.titulo || "adaptacion").toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.txt`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  setMensaje("Adaptación descargada en TXT.");
+                }}
+              >
+                Descargar TXT
+              </button>
+              <button
+                type="button"
+                className="lexi-btn-secondary w-full px-3 text-xs"
+                onClick={() => {
+                  const win = window.open("", "_blank", "width=900,height=700");
+                  if (!win) return;
+                  const esc = (v: string) => v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+                  win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(draft.titulo || "Adaptación")}</title>
+                  <style>body{font-family:Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;line-height:1.7;color:#111} h1,h2{color:#0f766e} .box{background:#f8fafc;border:1px solid #dbe4ea;border-radius:12px;padding:16px;margin:12px 0} li{margin:8px 0}</style></head><body>
+                  <h1>${esc(draft.titulo || "Material adaptado")}</h1><p><strong>Asignatura:</strong> ${esc(draft.asignatura)}</p>
+                  <h2>Lectura fácil</h2><div class="box">${esc(simplificacion.texto).replace(/\n/g,"<br>")}</div>
+                  <h2>Ideas clave</h2><ol>${simplificacion.ideasClave.map((i)=>`<li>${esc(i)}</li>`).join("")}</ol>
+                  <h2>Pasos</h2><ol>${simplificacion.pasos.map((i)=>`<li>${esc(i)}</li>`).join("")}</ol>
+                  <h2>Glosario</h2><ul>${simplificacion.glosario.map((g)=>`<li><strong>${esc(g.termino)}</strong>: ${esc(g.explicacion)}</li>`).join("") || "<li>Sin glosario.</li>"}</ul>
+                  <h2>Glosas LSE</h2><p>${esc(glosas.join(", ") || "Sin glosas")}</p>
+                  <script>window.print();</script></body></html>`);
+                  win.document.close();
+                }}
+              >
+                Imprimir / PDF
+              </button>
+            </div>
           </div>
         </div>
         )}

@@ -19,13 +19,13 @@ export function AppChrome({ centro, usuarios, mostrarPasaporte = true, children 
       <AppNavbar centroNombre={centro?.nombre ?? null} />
       <main id="contenido-principal" className="pb-4">{children}</main>
       {mostrarPasaporte && usuarios.length > 0 && (
-        <section className="mx-auto mt-12 max-w-[1500px] px-4 sm:px-6 lg:px-8">
+        <section className="mx-auto mt-4 w-full max-w-none px-2 sm:px-3 lg:px-4">
           <AccessibilityPassport usuarios={usuarios} />
         </section>
       )}
       <footer className="mt-16 px-4 pb-8 sm:px-6 lg:px-8">
         <div
-          className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5 rounded-[2rem] border px-6 py-6"
+          className="mx-auto flex w-full max-w-none flex-wrap items-center justify-between gap-5 rounded-[2rem] border px-4 py-5 sm:px-6"
           style={{ borderColor: "var(--border-subtle)", background: "color-mix(in srgb, var(--bg-surface) 92%, var(--bg-surface-alt))" }}
         >
           <div className="flex items-center gap-3">

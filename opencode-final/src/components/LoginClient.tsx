@@ -123,7 +123,7 @@ export function LoginClient({ centros, modoDemo = false }: LoginClientProps) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+    <main className="mx-auto w-full max-w-none px-2 py-4 sm:px-3 lg:px-4">
       {modoDemo && (
         <div role="status" aria-live="polite" className="mb-6 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">
           Modo demostración: si no hay conexión con MariaDB se muestran centros de ejemplo. En demo el PIN inicial es <span className="font-black">1234</span>.

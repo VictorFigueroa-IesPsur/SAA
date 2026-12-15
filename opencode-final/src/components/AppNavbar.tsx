@@ -35,9 +35,9 @@ export function AppNavbar({ centroNombre }: AppNavbarProps) {
   );
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 px-2 pt-2 sm:px-3 lg:px-4">
       <nav
-        className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-2 rounded-[1.75rem] border px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-4"
+        className="mx-auto flex w-full max-w-none flex-wrap items-center gap-2 rounded-[1.5rem] border px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-4"
         style={{
           borderColor: "color-mix(in srgb, var(--border-subtle) 80%, white)",
           background: "color-mix(in srgb, var(--bg-surface) 88%, transparent)",

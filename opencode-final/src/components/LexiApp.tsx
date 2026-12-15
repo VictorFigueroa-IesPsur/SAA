@@ -213,7 +213,7 @@ export function LexiApp({
         />
 
         {avisoGlobal && (
-          <div role="status" aria-live="polite" className="mx-auto mt-6 max-w-[1400px] px-4 sm:px-6 lg:px-8">
+          <div role="status" aria-live="polite" className="mx-auto mt-4 w-full max-w-none px-3 sm:px-4 lg:px-6">
             <p className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">
               {avisoGlobal}
             </p>
@@ -258,7 +258,7 @@ export function LexiApp({
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-none flex-wrap items-center justify-between gap-4 px-3 py-6 sm:px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-800 text-white">
               <IconBridge className="h-5 w-5" />

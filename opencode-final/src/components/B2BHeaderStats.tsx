@@ -52,7 +52,7 @@ export function B2BHeaderStats({
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-indigo-400/20 blur-3xl" />
 
-      <div className="relative mx-auto max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="relative mx-auto w-full max-w-none px-3 py-6 sm:px-4 lg:px-6">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7" data-focus-block="true">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal-300/40 bg-teal-400/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-teal-200">

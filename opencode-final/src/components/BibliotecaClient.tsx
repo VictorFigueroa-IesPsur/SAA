@@ -61,7 +61,7 @@ export function BibliotecaClient({ centroId, signos }: BibliotecaClientProps) {
   ];
 
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-none px-2 py-4 sm:px-3 lg:px-4 lg:py-6">
       <header className="lexi-page-header">
         <p className="lexi-kicker">Biblioteca y diccionario</p>
         <h1 className="mt-3 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">Tu archivo de aprendizaje adaptado.</h1>

@@ -290,14 +290,14 @@ export function SignPhotoStage({ signos, centroId }: SignPhotoStageProps) {
 
   if (sensorial.rolActivo === "estudiante") {
     return (
-      <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="mx-auto w-full max-w-none px-2 py-4 sm:px-3 lg:px-4 lg:py-6">
         <p role="status" className="lexi-card p-6 text-sm font-bold">LexiBridge Sign está disponible solo para el profesorado en esta versión.</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-none px-2 py-4 sm:px-3 lg:px-4 lg:py-6">
       <header className="lexi-page-header flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="lexi-kicker">Visor fotográfico LSE</p>

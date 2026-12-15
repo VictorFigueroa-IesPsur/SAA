@@ -141,7 +141,7 @@ export function LandingClient({ centros }: { centros: Centro[] }) {
   ];
 
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div className="mx-auto w-full max-w-none px-2 py-4 sm:px-3 lg:px-4">
       <section className="lexi-hero mb-8" aria-labelledby="landing-hero-title">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
